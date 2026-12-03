@@ -1,6 +1,9 @@
+import os
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -38,12 +41,28 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     telegram_bot_token: str = ""
     telegram_bot_name: str = ""
-    site_url: str = "https://muhojir.king.tj"
+    site_url: str = os.getenv("RENDER_EXTERNAL_URL") or "https://muhojir.king.tj"
+    files_in_db: bool = False
+    run_scheduler: bool = False
+    serve_frontend: bool = False
     vapid_private_key: str = ""
     vapid_subject: str = ""
     overpass_urls: str = "https://maps.mail.ru/osm/tools/overpass/api/interpreter,https://overpass-api.de/api/interpreter"
     assistant_model: str = "claude-opus-5"
     assistant_effort: str = "medium"
+
+    @field_validator("database_url")
+    @classmethod
+    def async_database_url(cls, url):
+        scheme, _, rest = url.partition("://")
+        if scheme not in ("postgres", "postgresql"):
+            return url
+        parts = urlsplit(f"postgresql+asyncpg://{rest}")
+        query = dict(parse_qsl(parts.query))
+        query.pop("channel_binding", None)
+        if "sslmode" in query:
+            query["ssl"] = query.pop("sslmode")
+        return urlunsplit(parts._replace(query=urlencode(query)))
 
     @property
     def cors_origins(self):

@@ -3232,3 +3232,27 @@ flutter analyze && flutter test
 | `lib/screens/documents.dart` | Мои документы: `DocumentRow` с точкой статуса и оставшимися днями (зелёный / жёлтый / красный), долгое нажатие удаляет; нижний лист для добавления: тип, дата окончания (подставляется из обычного срока типа), номер, за сколько дней напомнить. |
 | `lib/screens/profile.dart` | Аватар или первая буква, телефон / почта / язык, ссылка на сайт, выход с подтверждением. |
 | `test/widget_test.dart` | Тесты для `format.dart`. |
+
+## Render (бесплатный хостинг)
+
+Файлы: `render.yaml` (Blueprint), `Dockerfile`, `deploy/render/start.sh`, `.github/workflows/keep-awake.yml`.
+
+- **База данных**: PostgreSQL на Neon (бесплатно, не удаляется). `DATABASE_URL` — строка подключения Neon как есть
+  (`postgresql://…?sslmode=require&channel_binding=require`); `app/core/config.py` превращает её в
+  `postgresql+asyncpg://…?ssl=require`. Нужно прямое подключение (в Neon «Connection pooling» выключен).
+- **`FILES_IN_DB=True`**: диск Render очищается при каждом перезапуске, поэтому загруженные файлы (аватары, фото жилья
+  и магазинов, документы, чеки, подтверждения) хранятся в таблице `stored_files` (миграция 0033, модель
+  `app/models/files.py`), а не в `media/` и `private_media/`. `app/core/files.py`: `write_file`, `remove_file`,
+  `file_response` (сначала диск, потом таблица), `private_response` для закрытых файлов; `/media/…` отдаёт
+  `app/main.py` из таблицы.
+- **`RUN_SCHEDULER=True`**: Celery-воркера нет; `app/services/scheduler.py` раз в минуту (по Москве) выполняет то же
+  расписание `beat_schedule` (вакансии, жильё, напоминания, билеты, курс, места) внутри веб-процесса.
+- **`SERVE_FRONTEND=True`**: FastAPI сам отдаёт собранный React-сайт (`frontend/dist`, собирается в Dockerfile) без
+  nginx; неизвестные адреса получают `index.html`, кроме `api/ admin/ swagger/ redoc/ media/ ws/` (404 JSON).
+  Flutter-версия `/app/` отдаётся только если есть `mobile/build/web` (в образе Render её нет).
+- `VAPID_PRIVATE_KEY` создаёт Render (Web Push работает после перезапусков). Telegram-бот не подключён (его webhook
+  остаётся на основном сервере).
+- **Чтобы не засыпал**: бесплатный сервис засыпает через 15 минут без посещений; GitHub Actions открывает
+  `$RENDER_URL/api/rates/` каждые 10 минут (переменная репозитория `RENDER_URL`, например `https://muhojir.onrender.com`).
+- Запуск (`start.sh`): `alembic upgrade head`, `update-rates`, первые вакансии в фоне, если их нет, затем uvicorn на
+  `$PORT`. Админ: Render → Shell → `python -m app.cli createsuperuser`.

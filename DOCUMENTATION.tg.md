@@ -3235,3 +3235,27 @@ flutter analyze && flutter test
 | `lib/screens/documents.dart` | Ҳуҷҷатҳои ман: `DocumentRow` бо нуқтаи ҳолат ва рӯзҳои боқимонда (сабз / зард / сурх), пахш карда нигоҳ доштан нест мекунад; варақаи поён барои илова: намуд, санаи тамомшавӣ (аз мӯҳлати муқаррарии намуд пур мешавад), рақам, рӯзҳои ёдрас. |
 | `lib/screens/profile.dart` | Сурат ё ҳарфи аввал, телефон / почта / забон, пайванд ба сайт, баромадан бо тасдиқ. |
 | `test/widget_test.dart` | Санҷишҳо барои `format.dart`. |
+
+## Render (хостинги ройгон)
+
+Файлҳо: `render.yaml` (Blueprint), `Dockerfile`, `deploy/render/start.sh`, `.github/workflows/keep-awake.yml`.
+
+- **Пойгоҳи додаҳо**: PostgreSQL дар Neon (ройгон, нест намешавад). `DATABASE_URL` — сатри пайвасти Neon ҳамон тавре,
+  ки Neon медиҳад (`postgresql://…?sslmode=require&channel_binding=require`); `app/core/config.py` онро ба
+  `postgresql+asyncpg://…?ssl=require` табдил медиҳад. Пайвасти мустақим лозим аст (дар Neon «Connection pooling» хомӯш).
+- **`FILES_IN_DB=True`**: диски Render ҳангоми ҳар restart тоза мешавад, барои ҳамин файлҳои боркардашуда (аватар,
+  суратҳои манзил ва мағоза, ҳуҷҷатҳо, чекҳо, тасдиқҳо) дар ҷадвали `stored_files` (миграцияи 0033, модели
+  `app/models/files.py`) нигоҳ дошта мешаванд, на дар `media/` ва `private_media/`. `app/core/files.py`: `write_file`,
+  `remove_file`, `file_response` (аввал диск, баъд ҷадвал), `private_response` барои файлҳои пӯшида; `/media/…`-ро
+  `app/main.py` аз ҷадвал медиҳад.
+- **`RUN_SCHEDULER=True`**: Celery worker нест; `app/services/scheduler.py` ҳар дақиқа (бо вақти Маскав) ҳамон
+  ҷадвали `beat_schedule`-ро (вакансияҳо, манзил, ёдраскуниҳо, билетҳо, қурб, ҷойҳо) дар дохили веб-раванд иҷро мекунад.
+- **`SERVE_FRONTEND=True`**: FastAPI худаш сайти React-ро (`frontend/dist`, дар Dockerfile сохта мешавад) бе nginx
+  медиҳад; суроғаҳои номаълум `index.html` мегиранд, ба ҷуз `api/ admin/ swagger/ redoc/ media/ ws/` (404 JSON).
+  Версияи Flutter `/app/` танҳо ҳангоми мавҷуд будани `mobile/build/web` дода мешавад (дар образи Render нест).
+- `VAPID_PRIVATE_KEY`-ро Render месозад (Web Push пас аз restart кор мекунад). Боти Telegram пайваст нест (webhook-и
+  он дар сервери асосӣ мемонад).
+- **Барои хоб наравад**: хизмати ройгон пас аз 15 дақиқаи бе боздид хоб меравад; GitHub Actions ҳар 10 дақиқа
+  `$RENDER_URL/api/rates/`-ро мекушояд (тағйирёбандаи репозиторий `RENDER_URL`, масалан `https://muhojir.onrender.com`).
+- Оғоз (`start.sh`): `alembic upgrade head`, `update-rates`, агар вакансия набошад — вакансияҳои аввал дар замина,
+  баъд uvicorn дар `$PORT`. Админ: Render → Shell → `python -m app.cli createsuperuser`.

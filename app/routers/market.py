@@ -1,14 +1,12 @@
 from typing import Annotated
 
-import anyio
 from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
-from fastapi.responses import FileResponse
 from sqlalchemy import func, or_, select
 
 from app.core.crud import apply_ordering
 from app.core.deps import DB, CurrentUser, EditorUser, OptionalUser
 from app.core.errors import ApiError, FieldError
-from app.core.files import delete_image, delete_private, private_path, save_image, save_private
+from app.core.files import delete_image, delete_private, private_response, save_image, save_private
 from app.core.pagination import Paginate
 from app.core.throttle import throttle
 from app.models import REQUIRED_PROOFS, SHOP_CATEGORIES, Product, Shop, ShopProof, ShopReview, User
@@ -226,10 +224,7 @@ async def get_proof(db, user, shop_id, proof_id):
 
 @router.get("/shops/{shop_id}/proofs/{proof_id}/")
 async def proof_file(shop_id: int, proof_id: int, db: DB, user: CurrentUser):
-    path = private_path((await get_proof(db, user, shop_id, proof_id)).file)
-    if path is None or not await anyio.Path(path).exists():
-        raise ApiError("File not found.", 404)
-    return FileResponse(path, headers={"Cache-Control": "private, no-store"})
+    return await private_response((await get_proof(db, user, shop_id, proof_id)).file, "File not found.", {"Cache-Control": "private, no-store"})
 
 
 @router.delete("/shops/{shop_id}/proofs/{proof_id}/", status_code=204)

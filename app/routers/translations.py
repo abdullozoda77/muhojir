@@ -1,15 +1,14 @@
 from typing import Annotated, Literal
 
-import anyio
 from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse
 from pydantic import Field
 from sqlalchemy import select
 
 from app.assistant.providers import AssistantError, active_provider
 from app.core.deps import DB, CurrentUser, EditorUser
 from app.core.errors import ApiError, FieldError
-from app.core.files import MAX_FILE_MB, delete_private, image_ext, private_path, save_private
+from app.core.files import MAX_FILE_MB, delete_private, image_ext, private_response, save_private
 from app.core.pagination import Paginate
 from app.core.throttle import throttle
 from app.models import DOC_TYPES, LANGUAGES, ORDER_STATUSES, Translation
@@ -80,10 +79,7 @@ async def own_translation(db, user, translation_id):
 
 
 async def send_file(name):
-    path = private_path(name)
-    if path is None or not await anyio.Path(path).exists():
-        raise ApiError("File not found.", 404)
-    return FileResponse(path, headers={"Cache-Control": "private, no-store"})
+    return await private_response(name, "File not found.", {"Cache-Control": "private, no-store"})
 
 
 async def tell_owner(db, translation):

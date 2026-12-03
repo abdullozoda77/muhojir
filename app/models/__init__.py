@@ -7,6 +7,7 @@ from app.models.documents import (
     DocumentType, ExamQuestion, GuideStep, LawNews, MigrationCenter, Payment, Region, ReminderLog, UserDocument,
     add_months, law_news_document_types,
 )
+from app.models.files import StoredFile
 from app.models.feedback import FEEDBACK_KINDS, FEEDBACK_STATUSES, Feedback
 from app.models.housing import HOUSING_FOR, HOUSING_KINDS, HOUSING_PERIODS, HOUSING_STATUSES, Housing, HousingPhoto
 from app.models.jobs import INDUSTRIES, SALARY_PAID, BlacklistReport, Employer, EmployerReview, Job, JobAlert, SavedJob
@@ -30,7 +31,7 @@ __all__ = [
     "ExamQuestion", "law_news_document_types",
     "INDUSTRIES", "SALARY_PAID", "Employer", "Job", "EmployerReview", "SavedJob", "JobAlert", "BlacklistReport",
     "HelpContact", "CheckResult",
-    "TelegramLink", "PushSubscription",
+    "TelegramLink", "PushSubscription", "StoredFile",
     "AIRLINES", "Airport", "FlightWatch",
     "PLACE_CATEGORIES", "Place", "PlaceReview",
     "SHOP_CATEGORIES", "SHOP_STATUSES", "PRODUCT_UNITS", "PROOF_KINDS", "REQUIRED_PROOFS",

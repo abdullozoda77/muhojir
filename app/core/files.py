@@ -1,11 +1,13 @@
+import mimetypes
 import os
 import uuid
 
 import anyio
 from fastapi import UploadFile
+from fastapi.responses import FileResponse, Response
 
-from app.core.config import MEDIA_ROOT, PRIVATE_MEDIA_ROOT
-from app.core.errors import FieldError
+from app.core.config import MEDIA_ROOT, PRIVATE_MEDIA_ROOT, settings
+from app.core.errors import ApiError, FieldError
 
 MAX_FILE_MB = 10
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".pdf"}
@@ -22,19 +24,70 @@ async def save_private(file: UploadFile, folder, field):
     if len(data) > MAX_FILE_MB * 1024 * 1024:
         raise FieldError(field, f"The file is too big. The limit is {MAX_FILE_MB} MB.")
     name = f"{folder}/{uuid.uuid4().hex}{ext}"
-    path = anyio.Path(PRIVATE_MEDIA_ROOT / name)
-    await path.parent.mkdir(parents=True, exist_ok=True)
-    await path.write_bytes(data)
+    await write_file(PRIVATE_MEDIA_ROOT, name, data)
     return name
 
 
 async def delete_private(name):
     if name:
-        await anyio.Path(PRIVATE_MEDIA_ROOT / name).unlink(missing_ok=True)
+        await remove_file(PRIVATE_MEDIA_ROOT, name)
 
 
-def private_path(name):
-    return PRIVATE_MEDIA_ROOT / name if name else None
+def stored_key(root, name):
+    return f"{root.name}/{name}"
+
+
+async def write_file(root, name, data):
+    if settings.files_in_db:
+        from app.db.session import SessionLocal
+        from app.models.files import StoredFile
+
+        async with SessionLocal() as db:
+            await db.merge(StoredFile(path=stored_key(root, name), data=data))
+            await db.commit()
+        return
+    path = anyio.Path(root / name)
+    await path.parent.mkdir(parents=True, exist_ok=True)
+    await path.write_bytes(data)
+
+
+async def remove_file(root, name):
+    if settings.files_in_db:
+        from sqlalchemy import delete
+
+        from app.db.session import SessionLocal
+        from app.models.files import StoredFile
+
+        async with SessionLocal() as db:
+            await db.execute(delete(StoredFile).where(StoredFile.path == stored_key(root, name)))
+            await db.commit()
+    await anyio.Path(root / name).unlink(missing_ok=True)
+
+
+async def read_stored(root, name):
+    from app.db.session import SessionLocal
+    from app.models.files import StoredFile
+
+    async with SessionLocal() as db:
+        stored = await db.get(StoredFile, stored_key(root, name))
+    return stored.data if stored else None
+
+
+async def file_response(root, name, not_found, headers=None):
+    if name and ".." not in name.split("/"):
+        path = root / name
+        if await anyio.Path(path).is_file():
+            return FileResponse(path, headers=headers)
+        if settings.files_in_db:
+            data = await read_stored(root, name)
+            if data is not None:
+                media_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
+                return Response(data, media_type=media_type, headers=headers)
+    raise ApiError(not_found, 404)
+
+
+async def private_response(name, not_found, headers=None):
+    return await file_response(PRIVATE_MEDIA_ROOT, name, not_found, headers)
 
 
 MAX_AVATAR_MB = 3
@@ -64,15 +117,13 @@ async def store_image(data, folder):
     if ext is None:
         return None
     name = f"{folder}/{uuid.uuid4().hex}{ext}"
-    path = anyio.Path(MEDIA_ROOT / name)
-    await path.parent.mkdir(parents=True, exist_ok=True)
-    await path.write_bytes(data)
+    await write_file(MEDIA_ROOT, name, data)
     return name
 
 
 async def delete_image(name, folder):
     if name and name.startswith(f"{folder}/"):
-        await anyio.Path(MEDIA_ROOT / name).unlink(missing_ok=True)
+        await remove_file(MEDIA_ROOT, name)
 
 
 async def save_avatar(file: UploadFile, field="avatar"):

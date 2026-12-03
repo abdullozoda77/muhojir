@@ -2,17 +2,15 @@ import math
 import os
 from typing import Literal
 
-import anyio
 from fastapi import APIRouter, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse
 from pydantic import Field, ValidationError
 from starlette.datastructures import UploadFile as StarletteUpload
 from sqlalchemy import and_, func, or_, select
 
 from app.core.deps import DB, CurrentUser, EditorUser, OptionalUser
 from app.core.errors import ApiError, FieldError
-from app.core.files import delete_private, private_path, save_private
+from app.core.files import delete_private, private_response, save_private
 from app.core.pagination import Paginate
 from app.models import PLACE_CATEGORIES, Place, PlaceReview, User
 from app.routers.documents import param
@@ -220,10 +218,7 @@ async def place_proof(place_id: int, db: DB, user: CurrentUser):
     place = (await get_place(db, user, place_id))[0]
     if not (user.is_editor or place.created_by_id == user.id):
         raise ApiError("No Place matches the given query.", 404)
-    path = private_path(place.proof)
-    if path is None or not await anyio.Path(path).exists():
-        raise ApiError("File not found.", 404)
-    return FileResponse(path, headers={"Cache-Control": "private, no-store"})
+    return await private_response(place.proof, "File not found.", {"Cache-Control": "private, no-store"})
 
 
 @router.post("/{place_id}/moderate/")
