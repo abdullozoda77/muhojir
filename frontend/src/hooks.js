@@ -49,12 +49,14 @@ export function useDocuments() {
 
 let locks = 0;
 let savedY = 0;
+let lockedPath = "";
 
 export function useScrollLock(active) {
   useEffect(() => {
     if (!active) return undefined;
     if (locks++ === 0) {
       savedY = window.scrollY;
+      lockedPath = window.location.pathname;
       const body = document.body.style;
       Object.assign(body, { position: "fixed", top: `-${savedY}px`, left: "0", right: "0", width: "100%", overflow: "hidden" });
       document.documentElement.style.overscrollBehavior = "none";
@@ -64,7 +66,7 @@ export function useScrollLock(active) {
         const body = document.body.style;
         Object.assign(body, { position: "", top: "", left: "", right: "", width: "", overflow: "" });
         document.documentElement.style.overscrollBehavior = "";
-        window.scrollTo(0, savedY);
+        window.scrollTo(0, window.location.pathname === lockedPath ? savedY : 0);
       }
     };
   }, [active]);

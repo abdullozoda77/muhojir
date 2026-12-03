@@ -9,6 +9,7 @@ import { registerServiceWorker } from "./pwa.js";
 import "./index.css";
 
 registerServiceWorker();
+if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
