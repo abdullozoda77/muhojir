@@ -13,7 +13,11 @@ async def _version(conn):
 
 
 async def copy_sqlite_to_postgres(sqlite_path):
-    source = create_async_engine(f"sqlite+aiosqlite:///{sqlite_path}")
+    await copy_database(f"sqlite+aiosqlite:///{sqlite_path}")
+
+
+async def copy_database(source_url):
+    source = create_async_engine(source_url)
     target = create_async_engine(settings.database_url)
     if target.dialect.name != "postgresql":
         raise SystemExit("DATABASE_URL must point to PostgreSQL.")
@@ -22,12 +26,12 @@ async def copy_sqlite_to_postgres(sqlite_path):
         async with source.connect() as src, target.begin() as dst:
             src_version, dst_version = await _version(src), await _version(dst)
             if src_version != dst_version:
-                raise SystemExit(f"Migrations differ: SQLite {src_version}, PostgreSQL {dst_version}. Run alembic upgrade head on both.")
+                raise SystemExit(f"Migrations differ: source {src_version}, PostgreSQL {dst_version}. Run alembic upgrade head on both.")
 
             src_tables = set(await src.run_sync(lambda c: inspect(c).get_table_names()))
             unknown = src_tables - {t.name for t in tables} - {"alembic_version"}
             if unknown:
-                raise SystemExit(f"SQLite has tables the models do not know: {', '.join(sorted(unknown))}")
+                raise SystemExit(f"The source has tables the models do not know: {', '.join(sorted(unknown))}")
 
             too_long = []
             for table in tables:
@@ -65,4 +69,4 @@ async def copy_sqlite_to_postgres(sqlite_path):
 
     for name, count in report:
         print(f"{name}: {count}")
-    print(f"Done: {sum(c for _, c in report)} rows in {len(report)} tables copied from {sqlite_path}.")
+    print(f"Done: {sum(c for _, c in report)} rows in {len(report)} tables copied.")

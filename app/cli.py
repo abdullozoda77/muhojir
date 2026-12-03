@@ -2,11 +2,13 @@ import sys
 import argparse
 import asyncio
 import getpass
+import os
 
 from sqlalchemy import select
 
 from app.core.security import hash_password, password_problems
-from app.db.copy_sqlite import copy_sqlite_to_postgres
+from app.core import files
+from app.db.copy_sqlite import copy_database, copy_sqlite_to_postgres
 from app.db.session import SessionLocal
 from app.models import Job, Place, User
 from app.services import telegram
@@ -25,6 +27,31 @@ async def create_superuser(email, password):
         user.role, user.is_superuser, user.email_verified, user.is_active = "admin", True, True, True
         await db.commit()
     print(f"Admin {email} is ready: log in at /admin/")
+
+
+async def files_to_db():
+    from app.core.config import MEDIA_ROOT, PRIVATE_MEDIA_ROOT
+
+    count = size = 0
+    for root in (MEDIA_ROOT, PRIVATE_MEDIA_ROOT):
+        for path in sorted(p for p in root.rglob("*") if p.is_file()):
+            data = path.read_bytes()
+            await files.write_file(root, path.relative_to(root).as_posix(), data)
+            count, size = count + 1, size + len(data)
+    print(f"Files copied to the database: {count} ({size / 1024 / 1024:.1f} MB)")
+
+
+async def db_to_disk(names):
+    from app.core.config import PRIVATE_MEDIA_ROOT
+
+    for name in names:
+        data = await files.read_stored(PRIVATE_MEDIA_ROOT, name)
+        if data is not None:
+            path = PRIVATE_MEDIA_ROOT / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            os.chmod(path, 0o600)
+            print(f"{name}: restored from the database")
 
 
 async def has_jobs():
@@ -51,6 +78,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     su = commands.add_parser("createsuperuser")
     su.add_argument("--email")
+    su.add_argument("--from-env", action="store_true")
     jobs = commands.add_parser("import-jobs")
     jobs.add_argument("--limit", type=int, default=20)
     commands.add_parser("send-reminders")
@@ -69,9 +97,24 @@ def main():
     hook.add_argument("--url", default=None)
     copy = commands.add_parser("copy-from-sqlite")
     copy.add_argument("path")
+    copy_db = commands.add_parser("copy-database")
+    copy_db.add_argument("source")
+    commands.add_parser("files-to-db")
+    restore = commands.add_parser("restore-private")
+    restore.add_argument("names", nargs="+")
     args = parser.parse_args()
 
-    if args.command == "createsuperuser":
+    if args.command == "createsuperuser" and args.from_env:
+        email, password = os.environ.get("ADMIN_EMAIL", "").strip().lower(), os.environ.get("ADMIN_PASSWORD", "")
+        if not (email and password):
+            print("ADMIN_EMAIL and ADMIN_PASSWORD are not set: skipped.")
+            return
+        problems = asyncio.run(password_problems(password, email))
+        if problems:
+            print("ADMIN_PASSWORD: " + " ".join(problems))
+            sys.exit(1)
+        asyncio.run(create_superuser(email, password))
+    elif args.command == "createsuperuser":
         email = (args.email or input("Email: ")).strip().lower()
         while True:
             password = getpass.getpass("Password: ")
@@ -98,6 +141,13 @@ def main():
         asyncio.run(run_import_housing(channels=args.channel, pages=args.pages, with_photos=not args.no_photos))
     elif args.command == "copy-from-sqlite":
         asyncio.run(copy_sqlite_to_postgres(args.path))
+    elif args.command == "copy-database":
+        asyncio.run(copy_database(args.source))
+    elif args.command == "files-to-db":
+        files.settings.files_in_db = True
+        asyncio.run(files_to_db())
+    elif args.command == "restore-private":
+        asyncio.run(db_to_disk(args.names))
     elif args.command == "telegram-webhook":
         from app.core.config import settings
 

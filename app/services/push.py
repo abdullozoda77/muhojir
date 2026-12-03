@@ -41,11 +41,11 @@ def load_key(text):
 
 @cache
 def private_key():
-    if settings.vapid_private_key:
-        return load_key(settings.vapid_private_key)
     path = config.PRIVATE_MEDIA_ROOT / "vapid.pem"
     if path.exists():
         return load_key(path.read_text())
+    if settings.vapid_private_key:
+        return load_key(settings.vapid_private_key)
     key = ec.generate_private_key(ec.SECP256R1())
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
