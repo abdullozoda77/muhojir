@@ -3269,3 +3269,9 @@ Files: `render.yaml` (Blueprint), `Dockerfile`, `deploy/render/start.sh`, `.gith
   `$RENDER_URL/api/rates/` every 10 minutes (repository variable `RENDER_URL`, e.g. `https://muhojir.onrender.com`).
 - Start (`start.sh`): `alembic upgrade head`, `update-rates`, the first vacancies in the background if there are none,
   then uvicorn on `$PORT`. Admin: Render → Shell → `python -m app.cli createsuperuser`.
+- Free Render has no Shell: the admin is created on start from `ADMIN_EMAIL` + `ADMIN_PASSWORD`
+  (`python -m app.cli createsuperuser --from-env`). The map places are imported once on the first start.
+- Moving the old server to Render: `python -m app.cli copy-database <source DATABASE_URL>` (with `DATABASE_URL` = Neon;
+  clears and fills every table), `python -m app.cli files-to-db` (all of `media/` and `private_media/` into
+  `stored_files`); on start `restore-private vapid.pem` puts the old Web Push key back on disk (the key file wins over
+  `VAPID_PRIVATE_KEY`), and `telegram-webhook` points the bot to `SITE_URL`.

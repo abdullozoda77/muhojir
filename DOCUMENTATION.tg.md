@@ -3259,3 +3259,9 @@ flutter analyze && flutter test
   `$RENDER_URL/api/rates/`-ро мекушояд (тағйирёбандаи репозиторий `RENDER_URL`, масалан `https://muhojir.onrender.com`).
 - Оғоз (`start.sh`): `alembic upgrade head`, `update-rates`, агар вакансия набошад — вакансияҳои аввал дар замина,
   баъд uvicorn дар `$PORT`. Админ: Render → Shell → `python -m app.cli createsuperuser`.
+- Дар Render-и ройгон Shell нест: админ ҳангоми оғоз аз `ADMIN_EMAIL` + `ADMIN_PASSWORD` сохта мешавад
+  (`python -m app.cli createsuperuser --from-env`). Ҷойҳои харита як бор ҳангоми оғози аввал бор карда мешаванд.
+- Гузариш аз сервери кӯҳна: `python -m app.cli copy-database <DATABASE_URL-и манбаъ>` (бо `DATABASE_URL` = Neon;
+  ҳамаи ҷадвалҳоро тоза ва пур мекунад), `python -m app.cli files-to-db` (тамоми `media/` ва `private_media/` ба
+  `stored_files`); ҳангоми оғоз `restore-private vapid.pem` калиди кӯҳнаи Web Push-ро ба диск бармегардонад (файл аз
+  `VAPID_PRIVATE_KEY` муҳимтар аст), ва `telegram-webhook` ботро ба `SITE_URL` мефиристад.

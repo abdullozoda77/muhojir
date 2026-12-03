@@ -3256,3 +3256,9 @@ flutter analyze && flutter test
   `$RENDER_URL/api/rates/` каждые 10 минут (переменная репозитория `RENDER_URL`, например `https://muhojir.onrender.com`).
 - Запуск (`start.sh`): `alembic upgrade head`, `update-rates`, первые вакансии в фоне, если их нет, затем uvicorn на
   `$PORT`. Админ: Render → Shell → `python -m app.cli createsuperuser`.
+- На бесплатном Render нет Shell: админ создаётся при запуске из `ADMIN_EMAIL` + `ADMIN_PASSWORD`
+  (`python -m app.cli createsuperuser --from-env`). Места карты импортируются один раз при первом запуске.
+- Переезд со старого сервера: `python -m app.cli copy-database <DATABASE_URL источника>` (с `DATABASE_URL` = Neon;
+  очищает и заполняет все таблицы), `python -m app.cli files-to-db` (весь `media/` и `private_media/` в
+  `stored_files`); при запуске `restore-private vapid.pem` возвращает старый ключ Web Push на диск (файл важнее
+  `VAPID_PRIVATE_KEY`), а `telegram-webhook` направляет бота на `SITE_URL`.
