@@ -1,146 +1,72 @@
 import { useEffect, useRef } from "react";
 import { useIsDark } from "../theme.js";
 
-const SPRITE = 192;
-const VARIANTS = 8;
+const SPRITE = 128;
 
-function hexagon(g, r) {
-  g.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const a = (Math.PI / 3) * i - Math.PI / 2;
-    g[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r);
-  }
-  g.closePath();
-}
-
-function crystalDesign() {
-  const pick = (a, b) => a + Math.random() * (b - a);
-  const count = 3 + Math.floor(Math.random() * 3);
-  const branches = Array.from({ length: count }, (_, i) => {
-    const at = 0.26 + (i / count) * 0.6 + pick(-0.03, 0.03);
-    return { at, len: pick(0.2, 0.36) * (1.2 - at * 0.8), width: pick(0.03, 0.055), twigs: Math.random() < 0.6 };
-  });
-  return {
-    arm: pick(0.86, 0.97),
-    width: pick(0.07, 0.11),
-    branches,
-    tip: Math.random() < 0.5 ? pick(0.06, 0.1) : 0,
-    core: pick(0.16, 0.26),
-    rings: 1 + Math.floor(Math.random() * 2),
-  };
-}
-
-function spike(g, x, y, angle, len, w0, w1) {
-  const dx = Math.sin(angle);
-  const dy = -Math.cos(angle);
-  const nx = -dy;
-  const ny = dx;
-  const ex = x + dx * len;
-  const ey = y + dy * len;
-  g.moveTo(x + nx * w0, y + ny * w0);
-  g.lineTo(ex + nx * w1, ey + ny * w1);
-  g.lineTo(ex + dx * w1 * 1.6, ey + dy * w1 * 1.6);
-  g.lineTo(ex - nx * w1, ey - ny * w1);
-  g.lineTo(x - nx * w0, y - ny * w0);
-  g.closePath();
-  return [ex, ey];
-}
-
-function armShape(g, d, R) {
-  const L = d.arm * R;
-  const w = d.width * R;
-  const ridges = [];
-  g.beginPath();
-  spike(g, 0, 0, 0, L, w * 0.55, w * 0.22);
-  ridges.push([0, -d.core * R * 0.6, 0, -L]);
-  for (const b of d.branches) {
-    const y = -b.at * L;
-    const len = b.len * R;
-    const bw = b.width * R;
-    for (const side of [-1, 1]) {
-      const [ex, ey] = spike(g, 0, y, (side * Math.PI) / 3, len, bw, bw * 0.35);
-      ridges.push([0, y, ex, ey]);
-      if (b.twigs) {
-        const mx = ex * 0.55;
-        const my = y + (ey - y) * 0.55;
-        spike(g, mx, my, 0, len * 0.4, bw * 0.6, bw * 0.25);
-        spike(g, mx, my, (side * 2 * Math.PI) / 3, len * 0.3, bw * 0.55, bw * 0.22);
-      }
-    }
-  }
-  if (d.tip) {
-    const r = d.tip * R;
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i - Math.PI / 2;
-      g[i ? "lineTo" : "moveTo"](Math.cos(a) * r, -L + Math.sin(a) * r);
-    }
-    g.closePath();
-  }
-  return ridges;
-}
-
-function makeCrystal(d, dark, soft) {
+function makeDot(dark) {
   const c = document.createElement("canvas");
   c.width = c.height = SPRITE;
   const g = c.getContext("2d");
-  const R = SPRITE * 0.44;
-  g.translate(SPRITE / 2, SPRITE / 2);
-  g.lineCap = "round";
-  g.lineJoin = "round";
-  if (soft) g.filter = "blur(5px)";
-
-  const ice = dark
-    ? { fill: "rgba(185,215,255,0.32)", edge: "rgba(235,245,255,0.95)", ridge: "rgba(255,255,255,0.9)", glow: "rgba(140,190,255,0.85)" }
-    : { fill: "rgba(150,185,235,0.42)", edge: "rgba(70,115,195,0.9)", ridge: "rgba(255,255,255,0.95)", glow: "rgba(90,135,215,0.45)" };
-
-  const ridges = [];
-  for (let i = 0; i < 6; i++) {
-    g.save();
-    g.rotate((Math.PI / 3) * i);
-    const list = armShape(g, d, R);
-    g.shadowColor = ice.glow;
-    g.shadowBlur = 8;
-    g.fillStyle = ice.fill;
-    g.fill();
-    g.shadowBlur = 0;
-    g.strokeStyle = ice.edge;
-    g.lineWidth = 1.1;
-    g.stroke();
-    g.restore();
-    ridges.push(...list.map((r) => [i, r]));
+  const r = SPRITE / 2;
+  const grad = g.createRadialGradient(r, r, 0, r, r, r);
+  if (dark) {
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.25, "rgba(240,247,255,0.9)");
+    grad.addColorStop(0.6, "rgba(200,225,255,0.25)");
+    grad.addColorStop(1, "rgba(200,225,255,0)");
+  } else {
+    grad.addColorStop(0, "rgba(150,180,225,0.95)");
+    grad.addColorStop(0.3, "rgba(165,192,232,0.75)");
+    grad.addColorStop(0.65, "rgba(180,205,240,0.2)");
+    grad.addColorStop(1, "rgba(180,205,240,0)");
   }
-
-  g.strokeStyle = ice.ridge;
-  g.lineWidth = 0.9;
-  for (const [i, [x0, y0, x1, y1]] of ridges) {
-    g.save();
-    g.rotate((Math.PI / 3) * i);
-    g.beginPath();
-    g.moveTo(x0, y0);
-    g.lineTo(x1, y1);
-    g.stroke();
-    g.restore();
-  }
-
-  const core = d.core * R;
-  hexagon(g, core);
-  const plate = g.createRadialGradient(0, 0, 0, 0, 0, core);
-  plate.addColorStop(0, dark ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.95)");
-  plate.addColorStop(0.6, ice.fill);
-  plate.addColorStop(1, dark ? "rgba(200,225,255,0.5)" : "rgba(130,170,230,0.55)");
-  g.fillStyle = plate;
-  g.fill();
-  g.strokeStyle = ice.edge;
-  g.lineWidth = 1.2;
-  g.stroke();
-  for (let k = 1; k <= d.rings; k++) {
-    hexagon(g, core * (1 - k * 0.32));
-    g.strokeStyle = ice.ridge;
-    g.lineWidth = 0.8;
-    g.stroke();
-  }
+  g.fillStyle = grad;
+  g.fillRect(0, 0, SPRITE, SPRITE);
   return c;
 }
+
+function makeCrystal(dark, branches) {
+  const c = document.createElement("canvas");
+  c.width = c.height = SPRITE;
+  const g = c.getContext("2d");
+  const R = SPRITE * 0.4;
+  g.translate(SPRITE / 2, SPRITE / 2);
+  g.lineCap = "round";
+  g.strokeStyle = dark ? "rgba(245,250,255,0.95)" : "rgba(110,145,205,0.9)";
+  g.shadowColor = dark ? "rgba(170,210,255,0.9)" : "rgba(140,175,230,0.5)";
+  g.shadowBlur = SPRITE * 0.06;
+  g.lineWidth = SPRITE * 0.028;
+  g.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i;
+    const ux = Math.sin(a);
+    const uy = -Math.cos(a);
+    g.moveTo(0, 0);
+    g.lineTo(ux * R, uy * R);
+    for (const [at, len] of branches) {
+      const bx = ux * R * at;
+      const by = uy * R * at;
+      for (const side of [-1, 1]) {
+        const b = a + side * (Math.PI / 4);
+        g.moveTo(bx, by);
+        g.lineTo(bx + Math.sin(b) * R * len, by - Math.cos(b) * R * len);
+      }
+    }
+  }
+  g.stroke();
+  g.shadowBlur = 0;
+  g.fillStyle = g.strokeStyle;
+  g.beginPath();
+  g.arc(0, 0, SPRITE * 0.035, 0, Math.PI * 2);
+  g.fill();
+  return c;
+}
+
+const CRYSTALS = [
+  [[0.55, 0.28]],
+  [[0.45, 0.24], [0.72, 0.18]],
+  [[0.35, 0.2], [0.6, 0.26], [0.82, 0.14]],
+];
 
 export default function Snowfall({ className = "", density = 1 }) {
   const ref = useRef(null);
@@ -150,9 +76,8 @@ export default function Snowfall({ className = "", density = 1 }) {
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const designs = Array.from({ length: VARIANTS }, crystalDesign);
-    const sprites = designs.map((d) => makeCrystal(d, dark, false));
-    const softSprites = designs.slice(0, 3).map((d) => makeCrystal(d, dark, true));
+    const dot = makeDot(dark);
+    const crystals = CRYSTALS.map((b) => makeCrystal(dark, b));
     const any = (list) => list[Math.floor(Math.random() * list.length)];
     let w = 0;
     let h = 0;
@@ -162,24 +87,27 @@ export default function Snowfall({ className = "", density = 1 }) {
     let last = performance.now();
 
     const flake = (anywhere) => {
-      const z = Math.random() ** 1.6;
-      const soft = Math.random() < 0.04;
-      return {
+      const z = Math.random() ** 1.8;
+      const kind = Math.random();
+      const base = {
         x: Math.random() * w,
-        y: anywhere ? Math.random() * h : -40,
-        sprite: soft ? any(softSprites) : any(sprites),
-        size: soft ? 56 + Math.random() * 40 : 10 + z * 30,
-        alpha: soft ? 0.12 + Math.random() * 0.12 : 0.5 + z * 0.5,
-        vy: soft ? 10 + Math.random() * 5 : 6 + z * 16,
+        y: anywhere ? Math.random() * h : -30,
         drift: (Math.random() - 0.5) * 4,
-        rock: 6 + Math.random() * 18,
+        rock: 8 + Math.random() * 20,
         phase: Math.random() * Math.PI * 2,
-        freq: 0.25 + Math.random() * 0.5,
+        freq: 0.2 + Math.random() * 0.4,
         rot: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * (0.35 + (1 - z) * 0.6),
-        tilt: 0.2 + Math.random() * 0.45,
-        shimmer: 0.6 + Math.random() * 1.6,
+        tilt: 0,
+        shimmer: 0.5 + Math.random() * 1.2,
       };
+      if (kind < 0.22) {
+        return { ...base, sprite: any(crystals), size: 18 + z * 16, alpha: 0.7 + z * 0.3, vy: 10 + z * 14,
+          spin: (Math.random() - 0.5) * 0.6, tilt: 0.15 + Math.random() * 0.3 };
+      }
+      if (kind < 0.3) {
+        return { ...base, sprite: dot, size: 30 + Math.random() * 26, alpha: 0.1 + Math.random() * 0.1, vy: 6 + Math.random() * 4, spin: 0 };
+      }
+      return { ...base, sprite: dot, size: 7 + z * 11, alpha: 0.55 + z * 0.45, vy: 12 + z * 22, spin: 0 };
     };
 
     const resize = () => {
@@ -188,7 +116,7 @@ export default function Snowfall({ className = "", density = 1 }) {
       h = canvas.clientHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
-      const count = Math.max(6, Math.round(Math.min(120, Math.max(36, (w * h) / 11000)) * density));
+      const count = Math.max(5, Math.round(Math.min(60, Math.max(18, (w * h) / 24000)) * density));
       flakes = flakes.slice(0, count);
       while (flakes.length < count) flakes.push(flake(true));
     };
