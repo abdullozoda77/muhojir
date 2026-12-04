@@ -2,10 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
 import '../format.dart';
+import '../prayer.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'documents.dart';
+import 'news.dart';
+import 'prayer.dart';
+import 'questions.dart';
+import 'scams.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.onOpenTab});
@@ -19,6 +24,8 @@ class HomeScreen extends StatefulWidget {
 class HomeScreenState extends State<HomeScreen> {
   Map<String, dynamic>? _rates;
   List<Map<String, dynamic>> _documents = [];
+  List<Map<String, dynamic>> _news = [];
+  String? _prayerCity;
   String? _error;
   bool _loading = true;
 
@@ -37,11 +44,15 @@ class HomeScreenState extends State<HomeScreen> {
       final results = await Future.wait([
         Api.instance.get('/rates/'),
         Api.instance.page('/documents/my-documents/'),
+        Api.instance.page('/documents/news/', query: {'page_size': '3'}),
+        savedPrayerCity(Session.instance.user?['city'] as String?),
       ]);
       if (!mounted) return;
       setState(() {
         _rates = Map<String, dynamic>.from(results[0] as Map);
         _documents = (results[1] as Paged<Map<String, dynamic>>).items;
+        _news = (results[2] as Paged<Map<String, dynamic>>).items.take(3).toList();
+        _prayerCity = results[3] as String;
       });
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -98,7 +109,8 @@ class HomeScreenState extends State<HomeScreen> {
               else ...[
                 _RateCard(rates: _rates!),
                 const SizedBox(height: 28),
-                _QuickActions(onOpenTab: widget.onOpenTab),
+                const _QuickActions(),
+                if (_prayerCity != null) ...[const SizedBox(height: 28), _PrayerRow(city: _prayerCity!)],
                 SectionTitle('Ҳуҷҷатҳо', action: 'Ҳама', onAction: () => widget.onOpenTab(3)),
                 if (_documents.isEmpty)
                   Surface(
@@ -123,6 +135,12 @@ class HomeScreenState extends State<HomeScreen> {
                 else
                   for (final doc in _documents.take(3))
                     Padding(padding: const EdgeInsets.only(bottom: 8), child: DocumentRow(doc: doc)),
+                if (_news.isNotEmpty) ...[
+                  SectionTitle('Хабарҳо',
+                      action: 'Ҳама', onAction: () => Navigator.of(context).push(slideRoute(const NewsScreen()))),
+                  for (final news in _news)
+                    Padding(padding: const EdgeInsets.only(bottom: 8), child: NewsCard(news: news)),
+                ],
               ],
             ],
           ),
@@ -260,24 +278,22 @@ class _Sparkline extends CustomPainter {
 }
 
 class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.onOpenTab});
-
-  final void Function(int tab) onOpenTab;
+  const _QuickActions();
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (Icons.work_outline_rounded, 'Кор', 1),
-      (Icons.home_outlined, 'Манзил', 2),
-      (Icons.description_outlined, 'Ҳуҷҷат', 3),
-      (Icons.person_outline_rounded, 'Профил', 4),
+    final items = [
+      (Icons.mosque_outlined, 'Намоз', () => const PrayerScreen()),
+      (Icons.newspaper_outlined, 'Хабар', () => const NewsScreen()),
+      (Icons.forum_outlined, 'Савол', () => const QuestionsScreen()),
+      (Icons.shield_outlined, 'Қаллоб', () => const ScamsScreen()),
     ];
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        for (final (icon, label, tab) in items)
+        for (final (icon, label, page) in items)
           GestureDetector(
-            onTap: () => onOpenTab(tab),
+            onTap: () => Navigator.of(context).push(slideRoute(page())),
             behavior: HitTestBehavior.opaque,
             child: SizedBox(
               width: 72,
@@ -296,6 +312,43 @@ class _QuickActions extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _PrayerRow extends StatelessWidget {
+  const _PrayerRow({required this.city});
+
+  final String city;
+
+  @override
+  Widget build(BuildContext context) {
+    final place = prayerCities[city]!;
+    final next = nextPrayer(place);
+    return Surface(
+      onTap: () => Navigator.of(context).push(slideRoute(const PrayerScreen())),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Row(
+        children: [
+          const Icon(Icons.mosque_outlined, color: AppColors.accent, size: 22),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(next == null ? 'Вақти намоз' : '${prayerNames[next.key]}  ·  ${clock(next.time, place)}',
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                const SizedBox(height: 3),
+                Text(
+                  next == null ? city : '$city  ·  баъд аз ${timeLeft(next.time.difference(DateTime.now()))}',
+                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.faint),
+        ],
+      ),
     );
   }
 }
