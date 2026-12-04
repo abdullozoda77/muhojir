@@ -2687,9 +2687,8 @@ Every alert notification carries a link to the jobs list with the alert's filter
 
 | Name | Kind | What it does |
 |---|---|---|
-| `makeDot(dark)` | function | A soft round snow dot: bright centre fading out (white glow on dark, light blue on the light theme). |
-| `makeCrystal(dark, branches)` | function | A thin line snowflake: six arms with V-branches (`CRYSTALS` — 3 designs with 1–3 pairs), round ends, soft glow and a dot in the centre. |
-| `Snowfall` | export function | Light, calm snow: mostly soft round dots (7–18 px), about one in five a thin line snowflake (18–34 px) that turns and tilts, a few big faint out-of-focus dots; far flakes smaller and dimmer; about 18–60 on a screen (half as many as before). density scales the number; a resize keeps falling flakes. With "reduce motion" it stands still. |
+| `makeCrystal(dark, branches)` | function | A thin line snowflake: six arms with V-branches (`CRYSTALS` — a plain six-ray star and 3 designs with 1–3 pairs), round ends, soft glow and a dot in the centre. |
+| `Snowfall` | export function | Light, calm snow of star-shaped flakes only, no round dots (10–32 px): far ones are small plain six-ray stars, near ones bigger with branches; each turns, tilts, rocks and shimmers; about 18–60 on a screen (half as many as before). density scales the number; a resize keeps falling flakes. With "reduce motion" it stands still. |
 
 ### `frontend/src/components/SocialLogin.jsx`
 

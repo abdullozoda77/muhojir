@@ -3,28 +3,6 @@ import { useIsDark } from "../theme.js";
 
 const SPRITE = 128;
 
-function makeDot(dark) {
-  const c = document.createElement("canvas");
-  c.width = c.height = SPRITE;
-  const g = c.getContext("2d");
-  const r = SPRITE / 2;
-  const grad = g.createRadialGradient(r, r, 0, r, r, r);
-  if (dark) {
-    grad.addColorStop(0, "rgba(255,255,255,1)");
-    grad.addColorStop(0.25, "rgba(240,247,255,0.9)");
-    grad.addColorStop(0.6, "rgba(200,225,255,0.25)");
-    grad.addColorStop(1, "rgba(200,225,255,0)");
-  } else {
-    grad.addColorStop(0, "rgba(150,180,225,0.95)");
-    grad.addColorStop(0.3, "rgba(165,192,232,0.75)");
-    grad.addColorStop(0.65, "rgba(180,205,240,0.2)");
-    grad.addColorStop(1, "rgba(180,205,240,0)");
-  }
-  g.fillStyle = grad;
-  g.fillRect(0, 0, SPRITE, SPRITE);
-  return c;
-}
-
 function makeCrystal(dark, branches) {
   const c = document.createElement("canvas");
   c.width = c.height = SPRITE;
@@ -63,6 +41,7 @@ function makeCrystal(dark, branches) {
 }
 
 const CRYSTALS = [
+  [],
   [[0.55, 0.28]],
   [[0.45, 0.24], [0.72, 0.18]],
   [[0.35, 0.2], [0.6, 0.26], [0.82, 0.14]],
@@ -76,7 +55,6 @@ export default function Snowfall({ className = "", density = 1 }) {
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dot = makeDot(dark);
     const crystals = CRYSTALS.map((b) => makeCrystal(dark, b));
     const any = (list) => list[Math.floor(Math.random() * list.length)];
     let w = 0;
@@ -88,26 +66,22 @@ export default function Snowfall({ className = "", density = 1 }) {
 
     const flake = (anywhere) => {
       const z = Math.random() ** 1.8;
-      const kind = Math.random();
-      const base = {
+      return {
         x: Math.random() * w,
         y: anywhere ? Math.random() * h : -30,
+        sprite: z < 0.35 ? crystals[0] : any(crystals.slice(1)),
+        size: 10 + z * 22,
+        alpha: 0.5 + z * 0.5,
+        vy: 8 + z * 16,
         drift: (Math.random() - 0.5) * 4,
         rock: 8 + Math.random() * 20,
         phase: Math.random() * Math.PI * 2,
         freq: 0.2 + Math.random() * 0.4,
         rot: Math.random() * Math.PI * 2,
-        tilt: 0,
+        spin: (Math.random() - 0.5) * 0.6,
+        tilt: 0.1 + Math.random() * 0.3,
         shimmer: 0.5 + Math.random() * 1.2,
       };
-      if (kind < 0.22) {
-        return { ...base, sprite: any(crystals), size: 18 + z * 16, alpha: 0.7 + z * 0.3, vy: 10 + z * 14,
-          spin: (Math.random() - 0.5) * 0.6, tilt: 0.15 + Math.random() * 0.3 };
-      }
-      if (kind < 0.3) {
-        return { ...base, sprite: dot, size: 30 + Math.random() * 26, alpha: 0.1 + Math.random() * 0.1, vy: 6 + Math.random() * 4, spin: 0 };
-      }
-      return { ...base, sprite: dot, size: 7 + z * 11, alpha: 0.55 + z * 0.45, vy: 12 + z * 22, spin: 0 };
     };
 
     const resize = () => {
