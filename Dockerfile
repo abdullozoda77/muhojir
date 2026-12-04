@@ -5,6 +5,18 @@ RUN npm ci --no-audit --no-fund --loglevel=error
 COPY frontend/ ./
 RUN npm run build
 
+FROM debian:bookworm-slim AS mobile
+RUN apt-get update && apt-get install -y --no-install-recommends git curl unzip xz-utils ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git /flutter
+ENV PATH=/flutter/bin:$PATH
+RUN flutter config --no-analytics --no-cli-animations && flutter precache --web
+WORKDIR /mobile
+COPY mobile/pubspec.yaml mobile/pubspec.lock ./
+RUN flutter pub get
+COPY mobile/ ./
+RUN flutter build web --release --base-href /app/ --no-web-resources-cdn
+
 FROM python:3.14-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
@@ -13,4 +25,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 RUN rm -rf frontend/node_modules frontend/dist mobile
 COPY --from=frontend /app/frontend/dist frontend/dist
+COPY --from=mobile /mobile/build/web mobile/build/web
 CMD ["bash", "deploy/render/start.sh"]

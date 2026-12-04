@@ -3249,7 +3249,7 @@ flutter analyze && flutter test
   расписание `beat_schedule` (вакансии, жильё, напоминания, билеты, курс, места) внутри веб-процесса.
 - **`SERVE_FRONTEND=True`**: FastAPI сам отдаёт собранный React-сайт (`frontend/dist`, собирается в Dockerfile) без
   nginx; неизвестные адреса получают `index.html`, кроме `api/ admin/ swagger/ redoc/ media/ ws/` (404 JSON).
-  Flutter-версия `/app/` отдаётся только если есть `mobile/build/web` (в образе Render её нет).
+  Flutter-версия `/app/` отдаётся, если есть `mobile/build/web`; этап `mobile` в Dockerfile клонирует Flutter 3.50.1 и собирает её в образ.
 - `VAPID_PRIVATE_KEY` создаёт Render (Web Push работает после перезапусков). Telegram-бот не подключён (его webhook
   остаётся на основном сервере).
 - **Чтобы не засыпал**: бесплатный сервис засыпает через 15 минут без посещений; GitHub Actions открывает
