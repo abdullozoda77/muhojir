@@ -7,14 +7,16 @@ RUN npm run build
 
 FROM debian:bookworm-slim AS mobile
 RUN apt-get update && apt-get install -y --no-install-recommends git curl unzip xz-utils ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-RUN git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git /flutter
-ENV PATH=/flutter/bin:$PATH
-RUN flutter config --no-analytics --no-cli-animations && flutter precache --web
+    && rm -rf /var/lib/apt/lists/* && useradd -m builder && mkdir /mobile && chown builder /mobile
+USER builder
+RUN git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git /home/builder/flutter
+ENV PATH=/home/builder/flutter/bin:$PATH
+RUN flutter --disable-analytics && flutter config --no-cli-animations --no-enable-android --no-enable-ios \
+    --no-enable-linux-desktop --no-enable-macos-desktop --no-enable-windows-desktop
 WORKDIR /mobile
-COPY mobile/pubspec.yaml mobile/pubspec.lock ./
+COPY --chown=builder mobile/pubspec.yaml mobile/pubspec.lock ./
 RUN flutter pub get
-COPY mobile/ ./
+COPY --chown=builder mobile/ ./
 RUN flutter build web --release --base-href /app/ --no-web-resources-cdn
 
 FROM python:3.14-slim

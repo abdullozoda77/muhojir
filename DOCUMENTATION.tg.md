@@ -3257,7 +3257,7 @@ flutter analyze && flutter test
   ҷадвали `beat_schedule`-ро (вакансияҳо, манзил, ёдраскуниҳо, билетҳо, қурб, ҷойҳо) дар дохили веб-раванд иҷро мекунад.
 - **`SERVE_FRONTEND=True`**: FastAPI худаш сайти React-ро (`frontend/dist`, дар Dockerfile сохта мешавад) бе nginx
   медиҳад; суроғаҳои номаълум `index.html` мегиранд, ба ҷуз `api/ admin/ swagger/ redoc/ media/ ws/` (404 JSON).
-  Версияи Flutter `/app/` ҳангоми мавҷуд будани `mobile/build/web` дода мешавад; марҳилаи `mobile`-и Dockerfile Flutter 3.50.1-ро клон карда, онро дар образ месозад.
+  Версияи Flutter `/app/` ҳангоми мавҷуд будани `mobile/build/web` дода мешавад; марҳилаи `mobile`-и Dockerfile Flutter 3.50.1-ро аз номи корбари оддӣ клон карда (аз root дар Render архивҳои Flutter кушода намешаванд), онро дар образ месозад.
 - `VAPID_PRIVATE_KEY`-ро Render месозад (Web Push пас аз restart кор мекунад). Боти Telegram пайваст нест (webhook-и
   он дар сервери асосӣ мемонад).
 - **Барои хоб наравад**: хизмати ройгон пас аз 15 дақиқаи бе боздид хоб меравад; GitHub Actions ҳар 10 дақиқа
