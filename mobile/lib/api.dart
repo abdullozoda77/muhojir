@@ -93,6 +93,18 @@ class Api {
         .whenComplete(() => _refreshing = null);
   }
 
+  Future<http.Response> _wake(String method, Uri uri, Object? body) async {
+    for (var attempt = 0;; attempt++) {
+      try {
+        final res = await _send(method, uri, body);
+        if (method != 'GET' || attempt >= 6 || res.statusCode < 502 || res.statusCode > 504) return res;
+      } catch (_) {
+        if (attempt >= 6) rethrow;
+      }
+      await Future.delayed(const Duration(seconds: 10));
+    }
+  }
+
   Future<http.Response> _send(String method, Uri uri, Object? body) {
     final headers = {
       'Accept': 'application/json',
@@ -109,7 +121,7 @@ class Api {
     final uri = Uri.parse('$apiBase/api$path').replace(queryParameters: query);
     http.Response res;
     try {
-      res = await _send(method, uri, body);
+      res = await _wake(method, uri, body);
       if (res.statusCode == 401 && _refresh != null && await _refreshAccess()) {
         res = await _send(method, uri, body);
       }

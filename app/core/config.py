@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     secret_key: str = "change-me-in-env"
     debug: bool = True
     database_url: str = f"sqlite+aiosqlite:///{BASE_DIR / 'db.sqlite3'}"
-    cors_allowed_origins: str = ""
+    cors_allowed_origins: str = "https://abdullozoda77.github.io"
     https: bool = False
 
     access_token_minutes: int = 60

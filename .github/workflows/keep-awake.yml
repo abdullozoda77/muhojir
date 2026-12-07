@@ -2,16 +2,32 @@ name: Keep Render awake
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
+
+concurrency:
+  group: keep-awake
+
+permissions:
+  actions: write
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
-      - name: Open the site
+      - name: Open the site every 5 minutes
         env:
           URL: ${{ vars.RENDER_URL }}
         run: |
           [ -n "$URL" ] || { echo "Set the repository variable RENDER_URL"; exit 0; }
-          curl -fsS --retry 3 --retry-delay 20 --max-time 90 -o /dev/null "$URL/api/rates/"
+          end=$(( $(date +%s) + 5 * 3600 + 30 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            curl -sS --retry 3 --retry-delay 20 --max-time 90 -o /dev/null -w "%{http_code}\n" "$URL/api/rates/" || true
+            sleep 300
+          done
+      - name: Start the next round
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run keep-awake.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
