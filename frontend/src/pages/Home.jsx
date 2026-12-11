@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import {
-  ArrowRight, ArrowUpRight, Banknote, BellRing, BookOpen, Briefcase, Calculator, CalendarClock, Car, FilePlus2, FileType2, GraduationCap, Languages,
-  Building2, HardHat, MapPinned, LifeBuoy, MessagesSquare, MoonStar, Newspaper, Package, Plane, Plus, SearchCheck, ShieldAlert, ShieldCheck, Store, Wallet, Zap,
+  ArrowRight, BarChart3, Banknote, BellRing, BookOpen, Bookmark, Briefcase, Calculator, CalendarClock, Car, FilePlus2, FileType2, GraduationCap, Languages,
+  Building2, HardHat, MapPinned, LifeBuoy, MessageCircleQuestion, MessagesSquare, MoonStar, Newspaper, Package, Plane, Plus, ReceiptText, SearchCheck, ShieldAlert, ShieldCheck, Store, Wallet,
 } from "lucide-react";
+import { CATEGORY } from "../categories.js";
 import { useAuth } from "../auth.jsx";
 import { useApi, useDocuments } from "../hooks.js";
 import { t } from "../i18n.js";
@@ -36,89 +37,49 @@ function Eyebrow({ children }) {
   );
 }
 
-const STAT_TONES = {
-  red: { row: "bg-[#cc1a22] text-white dark:bg-transparent dark:text-on-surface", label: "text-white/85 dark:text-on-surface-variant", bar: "dark:bg-[#e2343b]" },
-  white: { row: "bg-white py-7 text-on-surface dark:bg-transparent dark:py-5", label: "text-on-surface-variant", bar: "dark:bg-white" },
-  green: { row: "bg-[#167a32] text-white dark:bg-transparent dark:text-on-surface", label: "text-white/85 dark:text-on-surface-variant", bar: "dark:bg-[#2fa652]" },
-};
-
-const statRow = {
-  hidden: { opacity: 0, x: -28 },
-  shown: { opacity: 1, x: 0, transition: { duration: 0.55, ease: EASE } },
-};
+const STAT_COLORS = { docs: "text-cat-docs", work: "text-cat-work", home: "text-cat-home" };
 
 function Stat({ value, label, tone }) {
-  const c = STAT_TONES[tone];
   return (
-    <m.div variants={statRow} className={`group relative flex items-baseline justify-between gap-4 px-6 py-5 transition-[filter] duration-300 hover:brightness-110 ${c.row}`}>
-      <span aria-hidden className={`absolute inset-y-3 left-0 hidden w-[3px] rounded-r-full dark:block ${c.bar}`} />
-      <span className={`text-body-md font-medium ${c.label}`}>{label}</span>
-      <span className="text-[30px] font-semibold leading-none tracking-tight tabular-nums transition-transform duration-300 ease-out group-hover:scale-110">
+    <StaggerItem className="flex flex-col gap-1 rounded-3xl bg-surface-container-lowest p-5 ring-1 ring-outline-variant/70 dark:ring-outline-variant">
+      <span className={`text-[32px] font-bold leading-none tracking-tight tabular-nums ${STAT_COLORS[tone]}`}>
         {value == null ? "—" : <CountUp value={value} duration={1.6} format={num} />}
       </span>
-    </m.div>
+      <span className="text-body-sm text-on-surface-variant">{label}</span>
+    </StaggerItem>
   );
 }
 
-const btnInk = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-ink px-6 text-label-lg text-on-ink transition-colors hover:bg-ink/90";
-const btnPlain = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-surface-container-lowest px-6 text-label-lg text-on-surface ring-1 ring-inset ring-outline-variant transition-colors hover:bg-surface-container-low";
-const tile = "group flex h-full flex-col justify-between gap-6 rounded-2xl bg-surface-container-lowest p-5 ring-1 ring-outline-variant transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgb(16_36_84/0.35)] hover:ring-outline/50 md:p-6";
+const btnInk = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-ink px-6 text-label-lg text-on-ink transition-colors hover:bg-ink/90";
+const btnPlain = "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-surface-container-lowest px-6 text-label-lg text-on-surface ring-1 ring-inset ring-outline-variant transition-colors hover:bg-surface-container-low";
+const tile = "group flex h-full flex-col justify-between gap-6 rounded-3xl bg-surface-container-lowest p-5 ring-1 ring-outline-variant/70 dark:ring-outline-variant transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgb(16_36_84/0.35)] hover:ring-outline/50 md:p-6";
 
-const SERVICES = [
-  { to: "/calculator", icon: Calculator, title: () => t("Нархи патент"), text: () => t("Барои ҳамаи 83 минтақаи Русия, соли 2026 — ва маблағ барои 1–12 моҳ."), big: true },
-  { to: "/jobs", icon: Briefcase, title: () => t("Ҷойи кор"), text: () => t("Вакансияҳои воқеӣ аз «Работа России» бо суроға."), big: true, cta: () => t("Кор ёфтан") },
-  { to: "/tickets", icon: Plane, title: () => t("Чиптаҳо"), text: () => t("Тоҷикистон ⇄ Русия, арзонтарин рӯзҳо.") },
-  { to: "/shops", icon: Store, title: () => t("Мағозаҳои тоҷикӣ"), text: () => t("Озуқа, гӯшти ҳалол, нон ва ошхонаҳо дар шаҳри шумо — бо нарх ва телефони фурӯшанда."), big: true, cta: () => t("Харид кардан") },
-  { to: "/places", icon: MapPinned, title: () => t("Ҷойҳо дар харита"), text: () => t("Марказҳои муҳоҷират, масҷид, сафорат, ошхона.") },
-  { to: "/guides", icon: BookOpen, title: () => t("Роҳнамо"), text: () => t("Қадам ба қадам: куҷо равед, чӣ баред.") },
-  { to: "/exam", icon: GraduationCap, title: () => t("Имтиҳон"), text: () => t("100 саволи машқӣ бо шарҳ.") },
-  { to: "/checks", icon: SearchCheck, title: () => t("Санҷиши ҳуҷҷатҳо"), text: () => t("Патент, манъи даромадан, қарз.") },
-  { to: "/translate", icon: FileType2, title: () => t("Тарҷумаи ҳуҷҷатҳо"), text: () => t("Тоҷикӣ, русӣ, англисӣ ва чинӣ — дар чанд сония бо ИИ.") },
-  { to: "/help", icon: LifeBuoy, title: () => t("Ёрии ҳуқуқӣ"), text: () => t("Рақамҳои сафорат, хати боварӣ ва ҳуқуқшиносон.") },
-  { to: "/documents", icon: ShieldCheck, title: () => t("Ҳуҷҷатҳои ман"), text: () => t("Мӯҳлатҳо ва ёдраскунӣ ба почта.") },
-  { to: "/course", icon: Languages, title: () => t("Курси забони русӣ"), text: () => t("Аз алифбо то гуфтугӯи озод: 7 сатҳ, 70 дарс ва сертификат."), big: true, cta: () => t("Оғози курс") },
-  { to: "/driving", icon: Car, title: () => t("Курси ронандагӣ"), text: () => t("Қоидаҳои ҳаракат (ПДД) барои шаҳодатномаи русӣ: 5 сатҳ, 25 дарс, имтиҳонҳо ва сертификат.") },
-  { to: "/questions", icon: MessagesSquare, title: () => t("Саволу ҷавоб"), text: () => t("Савол диҳед — муҳоҷироне, ки ин роҳро гузаштаанд, ҷавоб медиҳанд. Ҷавоби беҳтарин қайд карда мешавад."), big: true, cta: () => t("Савол додан") },
-  { to: "/groups", icon: HardHat, title: () => t("Кори гурӯҳӣ"), text: () => t("Устоҳо гурӯҳ месозанд, фармоишгар тамоми гурӯҳро якбора киро мекунад."), big: true, cta: () => t("Гурӯҳ ёфтан") },
-  { to: "/parcels", icon: Package, title: () => t("Посылка ба Ватан"), text: () => t("Касе, ки ба Тоҷикистон меравад, посылкаи шуморо мебарад.") },
-  { to: "/housing", icon: Building2, title: () => t("Манзил ва ҳамхона"), text: () => t("Ҷойи хоб, ҳуҷра, хона ва ҳамхона барои иҷораи якҷоя."), big: true, cta: () => t("Манзил ёфтан") },
-  { to: "/scams", icon: ShieldAlert, title: () => t("Огоҳӣ аз қаллобон"), text: () => t("Пеш аз пардохт рақам, Telegram ё кортро санҷед.") },
-  { to: "/prayer", icon: MoonStar, title: () => t("Вақти намоз"), text: () => t("Барои 70 шаҳри Русия, ҳар рӯз.") },
-  { to: "/news", icon: Newspaper, title: () => t("Хабарҳо"), text: () => t("Қонунҳо ва хабарҳои нав барои муҳоҷирон.") },
-  { to: "/rate", icon: Banknote, title: () => t("Қурби рубл"), text: () => t("Қурби расмии рубл ба сомонӣ ва баръакс.") },
+const START = [
+  { to: "/calculator", icon: Calculator, tone: "docs", title: () => t("Патент"), text: () => t("Нарх, пардохт ва мӯҳлат") },
+  { to: "/jobs", icon: Briefcase, tone: "work", title: () => t("Кор"), text: () => t("Вакансияҳо аз «Работа России»") },
+  { to: "/housing", icon: Building2, tone: "home", title: () => t("Манзил"), text: () => t("Хона, хобгоҳ ва ҳамхона") },
+  { to: "/documents", icon: ShieldCheck, tone: "learn", title: () => t("Ҳуҷҷатҳо"), text: () => t("Ҳама дар як ҷо, мӯҳлатҳо дар ёд") },
 ];
 
-function TileIcon({ icon: Icon }) {
+function StartTiles() {
   return (
-    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-fixed text-primary ring-1 ring-primary/15 transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110">
-      <Icon className="h-5 w-5" aria-hidden />
-    </span>
-  );
-}
-
-function ServicesGrid() {
-  return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-5">
       <Reveal>
-        <SectionTitle kicker={t("Хизматҳо")} title={t("Ҳар чизе ки дар Русия лозим аст")} />
+        <SectionTitle title={t("Аз чӣ оғоз мекунем?")} />
       </Reveal>
-      <Stagger inView className="grid grid-cols-2 gap-3 md:grid-flow-dense md:grid-cols-4">
-        {SERVICES.map((s, i) => (
-          <StaggerItem key={s.to} className={`${s.big ? "md:col-span-2" : ""} ${i === SERVICES.length - 1 && SERVICES.length % 2 ? "col-span-2 md:col-span-1" : ""}`}>
-            <Link to={s.to} className={tile}>
+      <Stagger inView className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {START.map((s) => (
+          <StaggerItem key={s.to}>
+            <Link to={s.to} className={`group flex h-full min-h-[150px] flex-col justify-between gap-6 rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-22px_rgb(20_33_61/0.5)] md:min-h-[176px] md:p-6 ${CATEGORY[s.tone].tile}`}>
               <span className="flex items-start justify-between">
-                <TileIcon icon={s.icon} />
-                <ArrowUpRight className="h-4 w-4 text-outline transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-on-surface" aria-hidden />
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-inset ring-white/25 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+                  <s.icon className="h-6 w-6" aria-hidden />
+                </span>
+                <ArrowRight className="h-5 w-5 opacity-70 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
               </span>
               <span className="flex flex-col gap-1">
-                <span className={`text-[17px] font-semibold leading-tight tracking-tight ${s.big ? "md:text-[22px]" : ""}`}>{s.title()}</span>
-                <span className="text-body-sm text-on-surface-variant">{s.text()}</span>
-                {s.big && (
-                  <span className="mt-3 hidden items-center md:inline-flex gap-1.5 text-label-md text-primary">
-                    {s.cta ? s.cta() : t("Ҳисоб кардан")}
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                  </span>
-                )}
+                <span className="text-[19px] font-bold leading-tight tracking-tight md:text-[22px]">{s.title()}</span>
+                <span className="text-body-sm text-white/85">{s.text()}</span>
               </span>
             </Link>
           </StaggerItem>
@@ -128,12 +89,116 @@ function ServicesGrid() {
   );
 }
 
+const GROUPS = (user) => [
+  {
+    tone: "docs",
+    title: t("Ҳуҷҷат ва қонун"),
+    items: [
+      { to: "/documents", icon: ShieldCheck, title: t("Ҳуҷҷатҳои ман"), text: t("Мӯҳлатҳо ва ёдраскунӣ ба почта.") },
+      { to: "/calculator", icon: Calculator, title: t("Нархи патент"), text: t("Барои ҳамаи 83 минтақаи Русия, соли 2026 — ва маблағ барои 1–12 моҳ.") },
+      { to: "/checks", icon: SearchCheck, title: t("Санҷиши ҳуҷҷатҳо"), text: t("Патент, манъи даромадан, қарз.") },
+      { to: "/translate", icon: FileType2, title: t("Тарҷумаи ҳуҷҷатҳо"), text: t("Тоҷикӣ, русӣ, англисӣ ва чинӣ — дар чанд сония бо ИИ.") },
+      { to: "/guides", icon: BookOpen, title: t("Роҳнамо ва қонунҳо"), text: t("Қадам ба қадам: куҷо равед, чӣ баред.") },
+      { to: "/help", icon: LifeBuoy, title: t("Маркази ёрии ҳуқуқӣ"), text: t("Рақамҳои сафорат, хати боварӣ ва ҳуқуқшиносон.") },
+      { to: "/scams", icon: ShieldAlert, tone: "alert", title: t("Огоҳӣ аз қаллобон"), text: t("Пеш аз пардохт рақам, Telegram ё кортро санҷед.") },
+      user && { to: "/payments", icon: ReceiptText, title: t("Архиви чекҳо"), text: t("Ҳамаи пардохтҳо ва сурати чекҳо дар як ҷо. Чекҳоро танҳо шумо мебинед.") },
+      user && { to: "/report", icon: BarChart3, title: t("Ҳисоботи моҳона"), text: t("Хароҷоти патент ва пардохтҳо дар як моҳ.") },
+    ],
+  },
+  {
+    tone: "work",
+    title: t("Кор ва пул"),
+    items: [
+      { to: "/jobs", icon: Briefcase, title: t("Ҷойи кор"), text: t("Вакансияҳои воқеӣ аз «Работа России» бо суроға.") },
+      { to: "/groups", icon: HardHat, title: t("Кори гурӯҳӣ"), text: t("Устоҳо гурӯҳ месозанд, фармоишгар тамоми гурӯҳро якбора киро мекунад.") },
+      user && { to: "/saved-jobs", icon: Bookmark, title: t("Захира ва огоҳиҳо"), text: t("Ҷойҳои кори захирашуда ва огоҳӣ дар бораи кори нав.") },
+      { to: "/rate", icon: Banknote, title: t("Қурби рубл"), text: t("Қурби расмии рубл ба сомонӣ ва баръакс.") },
+      { to: "/tickets", icon: Plane, title: t("Чиптаҳо"), text: t("Тоҷикистон ⇄ Русия, арзонтарин рӯзҳо.") },
+      { to: "/parcels", icon: Package, title: t("Посылка ба Ватан"), text: t("Касе, ки ба Тоҷикистон меравад, посылкаи шуморо мебарад.") },
+    ],
+  },
+  {
+    tone: "home",
+    title: t("Зиндагӣ дар Русия"),
+    items: [
+      { to: "/housing", icon: Building2, title: t("Манзил ва ҳамхона"), text: t("Ҷойи хоб, ҳуҷра, хона ва ҳамхона барои иҷораи якҷоя.") },
+      { to: "/places", icon: MapPinned, title: t("Ҷойҳо дар харита"), text: t("Марказҳои муҳоҷират, масҷид, сафорат, ошхона.") },
+      { to: "/shops", icon: Store, title: t("Мағозаҳои тоҷикӣ"), text: t("Озуқа, гӯшти ҳалол, нон ва ошхонаҳо дар шаҳри шумо — бо нарх ва телефони фурӯшанда.") },
+      { to: "/prayer", icon: MoonStar, title: t("Вақти намоз"), text: t("Барои 70 шаҳри Русия, ҳар рӯз.") },
+      { to: "/news", icon: Newspaper, title: t("Хабарҳо"), text: t("Қонунҳо ва хабарҳои нав барои муҳоҷирон.") },
+    ],
+  },
+  {
+    tone: "learn",
+    title: t("Омӯзиш ва ҷомеа"),
+    items: [
+      { to: "/course", icon: Languages, title: t("Курси забони русӣ"), text: t("Аз алифбо то гуфтугӯи озод: 7 сатҳ, 70 дарс ва сертификат.") },
+      { to: "/driving", icon: Car, title: t("Курси ронандагӣ"), text: t("Қоидаҳои ҳаракат (ПДД) барои шаҳодатномаи русӣ: 5 сатҳ, 25 дарс, имтиҳонҳо ва сертификат.") },
+      { to: "/exam", icon: GraduationCap, title: t("Машқ барои имтиҳон"), text: t("100 саволи машқӣ бо шарҳ.") },
+      { to: "/questions", icon: MessageCircleQuestion, title: t("Саволу ҷавоб"), text: t("Савол диҳед — муҳоҷироне, ки ин роҳро гузаштаанд, ҷавоб медиҳанд. Ҷавоби беҳтарин қайд карда мешавад.") },
+      { to: "/feedback", icon: MessagesSquare, title: t("Фикру мулоҳиза"), text: t("Фикр ва пешниҳоди худро ба мо нависед.") },
+    ],
+  },
+];
+
+function GroupCard({ g }) {
+  return (
+    <StaggerItem className="card flex flex-col p-2">
+      <span className="flex items-center gap-2.5 px-4 pb-2 pt-4 text-[17px] font-bold">
+        <span className={`h-2.5 w-2.5 rounded-full ${CATEGORY[g.tone].dot}`} aria-hidden />
+        {g.title}
+      </span>
+      {g.items.filter(Boolean).map((i) => (
+        <Link key={i.to} to={i.to} className="group flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-surface-container-low">
+          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 ${CATEGORY[i.tone || g.tone].icon}`}>
+            <i.icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className={`text-[16px] font-semibold leading-tight ${i.tone === "alert" ? "text-cat-alert" : ""}`}>{i.title}</span>
+            <span className="truncate text-body-sm text-on-surface-variant">{i.text}</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-outline transition-all group-hover:translate-x-0.5 group-hover:text-on-surface" aria-hidden />
+        </Link>
+      ))}
+    </StaggerItem>
+  );
+}
+
+function ServicesGrid({ user }) {
+  const [docs, work, home, learn] = GROUPS(user);
+  return (
+    <section className="flex flex-col gap-5">
+      <Reveal>
+        <SectionTitle title={t("Ҳама хизматҳо")} />
+      </Reveal>
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+        <Stagger inView className="flex flex-col gap-4">
+          <GroupCard g={docs} />
+          <GroupCard g={learn} />
+        </Stagger>
+        <Stagger inView className="flex flex-col gap-4">
+          <GroupCard g={work} />
+          <GroupCard g={home} />
+        </Stagger>
+      </div>
+    </section>
+  );
+}
+
+function TileIcon({ icon: Icon }) {
+  return (
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-fixed text-primary ring-1 ring-primary/15 transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 dark:text-on-primary-fixed">
+      <Icon className="h-5 w-5" aria-hidden />
+    </span>
+  );
+}
+
 function SectionTitle({ kicker, title, to, linkText }) {
   return (
     <div className="flex items-end justify-between gap-3">
       <div className="flex flex-col gap-1.5">
         {kicker && <span className="text-label-md text-on-surface-variant">{kicker}</span>}
-        <h2 className="text-[24px] font-semibold leading-tight text-on-surface md:text-[30px]">{title}</h2>
+        <h2 className="text-[24px] font-bold leading-tight tracking-tight text-on-surface md:text-[28px]">{title}</h2>
       </div>
       {to && (
         <Link to={to} className="inline-flex min-h-[40px] shrink-0 items-center gap-1 text-label-md text-on-surface-variant transition-colors hover:text-on-surface">
@@ -250,16 +315,28 @@ function GuestHome() {
   const places = useApi("/places/summary/");
   const placesCount = places.data ? Object.values(places.data.categories).reduce((a, b) => a + b, 0) : null;
   const stats = (
-    <m.div
-      className="flag-shine relative flex flex-col overflow-hidden rounded-2xl shadow-[0_24px_60px_-28px_rgba(120,20,20,0.45)] ring-1 ring-black/5 dark:divide-y dark:divide-outline-variant dark:bg-surface-container-lowest dark:shadow-none dark:ring-outline-variant"
-      initial={startShown() ? false : "hidden"}
-      animate="shown"
-      variants={{ hidden: {}, shown: { transition: { staggerChildren: 0.14, delayChildren: 0.2 } } }}
-    >
-      <Stat tone="red" value={jobs.data?.count} label={t("ҷойи кори фаъол")} />
-      <Stat tone="white" value={regions.data?.count} label={t("минтақа бо нархи патент")} />
-      <Stat tone="green" value={placesCount || null} label={t("ҷойи муфид дар харита")} />
-    </m.div>
+    <div className="flex flex-col gap-3">
+      <Link to="/login" className="group flex flex-col gap-4 rounded-3xl bg-warning-fixed p-5 ring-1 ring-warning-container/40 transition-transform duration-300 hover:-translate-y-0.5 md:p-6">
+        <span className="flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-warning-container text-on-warning-container">
+            <CalendarClock className="h-6 w-6" aria-hidden />
+          </span>
+          <span className="flex flex-col gap-0.5">
+            <span className="text-[18px] font-bold leading-tight text-on-surface">{t("Мӯҳлати патентро ёд доред?")}</span>
+            <span className="text-body-sm text-on-warning-fixed">{t("Санаро илова кунед — пеш аз анҷом хабар медиҳем.")}</span>
+          </span>
+        </span>
+        <span className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-xl bg-ink px-5 text-label-lg text-on-ink">
+          {t("Санаро илова кардан")}
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </span>
+      </Link>
+      <Stagger className="grid grid-cols-3 gap-3">
+        <Stat tone="work" value={jobs.data?.count} label={t("ҷойи кори фаъол")} />
+        <Stat tone="docs" value={regions.data?.count} label={t("минтақа бо нархи патент")} />
+        <Stat tone="home" value={placesCount || null} label={t("ҷойи муфид дар харита")} />
+      </Stagger>
+    </div>
   );
   return (
     <div className="flex flex-col gap-16 md:gap-24">
@@ -269,7 +346,7 @@ function GuestHome() {
           <IntroItem as="h1" className="text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] md:text-[64px]">
             {t("Ҳуҷҷатҳо сари вақт.")}
             <br />
-            <span className="text-ink dark:text-on-surface-variant">{t("Кори боэътимод.")}</span>
+            <span className="text-primary">{t("Кори боэътимод.")}</span>
           </IntroItem>
           <IntroItem as="p" className="max-w-xl text-body-lg text-on-surface-variant md:text-[18px] md:leading-[30px]">
             {t("Мӯҳлати патент ва бақайдгириро фаромӯш накунед, нархи патентро ҳисоб кунед ва ҷойҳои кори воқеиро аз сайти давлатӣ ёбед. Ҳамааш бепул ва бо забони тоҷикӣ.")}
@@ -287,6 +364,7 @@ function GuestHome() {
         </Intro>
       </HeroStage>
 
+      <StartTiles />
       <ServicesGrid />
       <HowItWorks />
       <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -303,49 +381,52 @@ function QuickActions({ next, city }) {
   const place = PRAYER_CITIES[prayerCity];
   const prayer = nextPrayer(place);
   const rate = rates?.latest?.nbt || rates?.latest?.cbr;
-  const actions = [
-    {
-      to: "/documents?add=1",
-      icon: FilePlus2,
-      title: t("Ҳуҷҷат илова кардан"),
-      text: next
-        ? t("Наздиктарин: {0} · {1}", t(next.document_type_title), statusText(next))
-        : t("Мо пеш аз анҷоми мӯҳлат хабар медиҳем."),
-      dot: next && DOT[next.status],
-    },
-    { to: "/checks", icon: SearchCheck, title: t("Санҷиши патент"), text: t("Патент, манъи даромадан, қарз.") },
-    {
-      to: "/rate",
-      icon: Banknote,
-      title: t("Қурби рубл"),
-      text: rate ? t("1 000 ₽ = {0} сомонӣ", (rate.value * 1000).toFixed(2)) : t("Қурби расмӣ"),
-    },
-    {
-      to: "/prayer",
-      icon: MoonStar,
-      title: t("Вақти намоз"),
-      text: prayer ? `${PRAYER_NAMES[prayer.key]()} · ${clock(prayer.time, place[2])} · ${prayerCity}` : t("Вақти намоз"),
-    },
+  const ru = rate ? (rate.value * 1000).toFixed(2) : null;
+  const small = [
+    { to: "/checks", icon: SearchCheck, tone: "docs", title: t("Санҷиши патент"), value: null, text: t("Патент, манъи даромадан, қарз.") },
+    { to: "/rate", icon: Banknote, tone: "work", title: t("Қурби рубл"), value: ru, text: ru ? t("сомонӣ барои 1 000 ₽") : t("Қурби расмӣ") },
+    { to: "/prayer", icon: MoonStar, tone: "learn", title: prayer ? PRAYER_NAMES[prayer.key]() : t("Вақти намоз"), value: prayer ? clock(prayer.time, place[2]) : null, text: prayer ? prayerCity : t("Вақти намоз") },
   ];
   return (
-    <div className="card flex flex-col p-2">
-      <span className="flex items-center gap-2 px-4 pb-2 pt-4 text-label-md text-on-surface-variant">
-        <Zap className="h-4 w-4 text-primary" aria-hidden />
-        {t("Амалҳои зуд")}
-      </span>
-      {actions.map((a) => (
-        <Link key={a.to} to={a.to} className="group flex items-center gap-4 rounded-xl p-3 transition-colors hover:bg-surface-container-low">
-          <TileIcon icon={a.icon} />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-[16px] font-semibold leading-tight">{a.title}</span>
-            <span className="flex min-w-0 items-center gap-1.5 text-body-sm text-on-surface-variant">
-              {a.dot && <span className={`h-2 w-2 shrink-0 rounded-full ${a.dot}`} aria-hidden />}
-              <span className="truncate">{a.text}</span>
+    <div className="flex flex-col gap-3">
+      <Link to="/documents?add=1" className="group flex flex-col gap-4 rounded-3xl bg-warning-fixed p-5 ring-1 ring-warning-container/40 transition-transform duration-300 hover:-translate-y-0.5 md:p-6">
+        <span className="flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-warning-container text-on-warning-container">
+            <FilePlus2 className="h-6 w-6" aria-hidden />
+          </span>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-[18px] font-bold leading-tight text-on-surface">{next ? t(next.document_type_title) : t("Мӯҳлати патентро ёд доред?")}</span>
+            <span className="flex min-w-0 items-center gap-1.5 text-body-sm text-on-warning-fixed">
+              {next && <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[next.status]}`} aria-hidden />}
+              <span className="truncate">{next ? `${statusText(next)} · ${t("то {0}", date(next.expires_at))}` : t("Санаро илова кунед — пеш аз анҷом хабар медиҳем.")}</span>
             </span>
           </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-outline transition-all group-hover:translate-x-0.5 group-hover:text-on-surface" aria-hidden />
-        </Link>
-      ))}
+        </span>
+        <span className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-xl bg-ink px-5 text-label-lg text-on-ink">
+          <Plus className="h-4 w-4" aria-hidden />
+          {t("Ҳуҷҷат илова кардан")}
+        </span>
+      </Link>
+      <Stagger className="grid grid-cols-3 gap-3">
+        {small.map((a) => (
+          <StaggerItem key={a.to}>
+            <Link to={a.to} className="group flex h-full min-h-[148px] flex-col justify-between gap-3 rounded-3xl bg-surface-container-lowest p-4 ring-1 ring-outline-variant/70 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgb(20_33_61/0.4)] dark:ring-outline-variant">
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${CATEGORY[a.tone].icon}`}>
+                <a.icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="truncate text-label-md text-on-surface-variant">{a.title}</span>
+                {a.value ? (
+                  <span className="text-[24px] font-bold leading-tight tracking-tight tabular-nums text-on-surface">{a.value}</span>
+                ) : (
+                  <span className="text-[16px] font-bold leading-tight text-on-surface">{t("Санҷидан")}</span>
+                )}
+                <span className="truncate text-[12px] text-on-surface-variant">{a.text}</span>
+              </span>
+            </Link>
+          </StaggerItem>
+        ))}
+      </Stagger>
     </div>
   );
 }
@@ -374,8 +455,23 @@ function MigrantHome({ user }) {
       <HeroStage aside={aside}>
         <Intro className="flex flex-col gap-5">
           <IntroItem><Eyebrow>{todayTitle()}</Eyebrow></IntroItem>
-          <IntroItem as="h1" className="text-[36px] font-semibold leading-[1.05] tracking-[-0.035em] md:text-[56px]">{firstName ? t("Салом, {0}!", firstName) : t("Салом!")}</IntroItem>
+          <IntroItem as="h1" className="text-[36px] font-bold leading-[1.05] tracking-[-0.035em] md:text-[56px]">{firstName ? t("Салом, {0}!", firstName) : t("Салом!")}</IntroItem>
           <IntroItem as="p" className="max-w-lg text-body-lg text-on-surface-variant md:text-[18px]">{summary}</IntroItem>
+          {docs.length > 0 && (
+            <IntroItem className="flex flex-wrap gap-2">
+              {["expired", "expiring", "valid"].map((k) => {
+                const n = docs.filter((d) => d.status === k).length;
+                if (!n) return null;
+                const Icon = STATUS[k].icon;
+                return (
+                  <span key={k} className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-label-md ${STATUS[k].box}`}>
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {n} · {k === "expired" ? t("Мӯҳлат гузашт") : k === "expiring" ? t("Мӯҳлат наздик") : t("Эътибор дорад")}
+                  </span>
+                );
+              })}
+            </IntroItem>
+          )}
           <IntroItem className="flex flex-wrap gap-3">
             {isPatent && (
               <Link to={`/documents?pay=${next.id}`} className={btnInk}>
@@ -403,7 +499,7 @@ function MigrantHome({ user }) {
               </StaggerItem>
             ))}
             <StaggerItem>
-              <Link to="/documents" className="flex h-full min-h-[130px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-outline/50 p-5 text-center text-label-md text-on-surface-variant transition-colors hover:border-outline hover:text-on-surface">
+              <Link to="/documents" className="flex h-full min-h-[130px] flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-outline/50 p-5 text-center text-label-md text-on-surface-variant transition-colors hover:border-outline hover:text-on-surface">
                 <Plus className="h-5 w-5" aria-hidden />
                 {t("Ҳуҷҷат илова кардан")}
               </Link>
@@ -412,7 +508,8 @@ function MigrantHome({ user }) {
         </section>
       )}
 
-      <ServicesGrid />
+      <StartTiles />
+      <ServicesGrid user={user} />
       <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <JobsPanel city={user.city} />
         <NewsPanel />

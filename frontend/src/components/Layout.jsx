@@ -22,6 +22,7 @@ import { TelegramHeaderButton } from "./TelegramConnect.jsx";
 import Assistant from "./Assistant.jsx";
 import { PageTransition } from "./motion.jsx";
 import { Skeleton } from "./ui.jsx";
+import { categoryOf } from "../categories.js";
 
 function sections(user) {
   const all = [
@@ -169,27 +170,6 @@ export function ThemeToggle() {
   );
 }
 
-const TONES = {
-  "/calculator": "bg-emerald-500/10 ring-emerald-500/20 text-emerald-600 dark:text-emerald-400",
-  "/guides": "bg-sky-500/10 ring-sky-500/20 text-sky-600 dark:text-sky-400",
-  "/checks": "bg-violet-500/10 ring-violet-500/20 text-violet-600 dark:text-violet-400",
-  "/translate": "bg-pink-500/10 ring-pink-500/20 text-pink-600 dark:text-pink-400",
-  "/course": "bg-blue-500/10 ring-blue-500/20 text-blue-600 dark:text-blue-400",
-  "/driving": "bg-cyan-500/10 ring-cyan-500/20 text-cyan-600 dark:text-cyan-400",
-  "/exam": "bg-amber-500/10 ring-amber-500/20 text-amber-600 dark:text-amber-400",
-  "/help": "bg-rose-500/10 ring-rose-500/20 text-rose-600 dark:text-rose-400",
-  "/questions": "bg-sky-500/10 ring-sky-500/20 text-sky-600 dark:text-sky-400",
-  "/groups": "bg-orange-500/10 ring-orange-500/20 text-orange-600 dark:text-orange-400",
-  "/parcels": "bg-yellow-500/10 ring-yellow-500/20 text-yellow-700 dark:text-yellow-400",
-  "/scams": "bg-red-500/10 ring-red-500/20 text-red-600 dark:text-red-400",
-  "/saved-jobs": "bg-indigo-500/10 ring-indigo-500/20 text-indigo-600 dark:text-indigo-400",
-  "/payments": "bg-teal-500/10 ring-teal-500/20 text-teal-600 dark:text-teal-400",
-  "/report": "bg-violet-500/10 ring-violet-500/20 text-violet-600 dark:text-violet-400",
-  "/rate": "bg-lime-500/10 ring-lime-500/20 text-lime-700 dark:text-lime-400",
-  "/news": "bg-orange-500/10 ring-orange-500/20 text-orange-600 dark:text-orange-400",
-  "/prayer": "bg-emerald-500/10 ring-emerald-500/20 text-emerald-600 dark:text-emerald-400",
-  "/feedback": "bg-fuchsia-500/10 ring-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400",
-};
 
 function AppsMenu({ items, counts, user }) {
   const [open, setOpen] = useState(false);
@@ -222,7 +202,7 @@ function AppsMenu({ items, counts, user }) {
         const r = e.currentTarget.getBoundingClientRect();
         setSpot({ top: r.bottom + 14, right: Math.max(16, window.innerWidth - r.right) });
         setOpen((v) => !v);
-      }} aria-expanded={open} aria-haspopup="true" className={`flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-label-md transition-colors 2xl:px-3 ${open ? "bg-primary-fixed text-on-primary-fixed" : "text-on-surface-variant hover:text-on-surface"}`}>
+      }} aria-expanded={open} aria-haspopup="true" className={`flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-label-md transition-colors 2xl:px-3.5 ${open ? "bg-primary-fixed text-primary dark:text-on-primary-fixed" : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"}`}>
         <LayoutGrid className="hidden h-4 w-4 xl:block" aria-hidden />
         {t("Ҳама")}
         <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden />
@@ -245,13 +225,13 @@ function AppsMenu({ items, counts, user }) {
               transition={{ duration: 0.16, ease: "easeOut" }}
               ref={sheet}
               style={{ transformOrigin: "top right", top: spot.top, right: spot.right }}
-              className="fixed z-[67] w-[468px] rounded-2xl bg-surface-container-lowest p-3 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)] ring-1 ring-outline-variant"
+              className="fixed z-[67] w-[468px] rounded-3xl bg-surface-container-lowest p-3 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)] ring-1 ring-outline-variant"
               role="menu"
             >
               <div className="grid grid-cols-4 gap-1">
                 {list.map((i) => (
                   <NavLink key={i.to} to={i.to} role="menuitem" className={({ isActive }) => `group relative flex min-h-[84px] flex-col items-center justify-start gap-1.5 rounded-xl px-1.5 pb-1.5 pt-3 text-center transition-colors ${isActive ? "bg-surface-container-high" : "hover:bg-surface-container-low"}`}>
-                    <span className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${TONES[i.to] || "bg-primary/10 ring-primary/20 text-primary"}`}>
+                    <span className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${categoryOf(i.to).icon}`}>
                       <i.icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
                     </span>
                     <span className="line-clamp-2 text-[12px] leading-tight text-on-surface">{i.short || i.label}</span>
@@ -303,8 +283,10 @@ function MenuSheet({ open, onClose, items, counts, user }) {
             </div>
             <div className="grid grid-cols-3 gap-2.5">
               {items.map((i) => (
-                <NavLink key={i.to} to={i.to} end={i.end} onClick={onClose} className={({ isActive }) => `relative flex min-h-[88px] flex-col items-center justify-start gap-2 rounded-xl px-2 pb-2 pt-4 text-center text-label-md ring-1 ${isActive ? "bg-ink text-on-ink ring-ink" : "bg-surface-container-lowest text-on-surface ring-outline-variant"}`}>
-                  <i.icon className="h-6 w-6" aria-hidden />
+                <NavLink key={i.to} to={i.to} end={i.end} onClick={onClose} className={({ isActive }) => `relative flex min-h-[96px] flex-col items-center justify-start gap-2 rounded-2xl px-2 pb-2 pt-3.5 text-center text-label-md ring-1 ${isActive ? "bg-primary-fixed text-on-primary-fixed ring-primary/30" : "bg-surface-container-lowest text-on-surface ring-outline-variant"}`}>
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset ${categoryOf(i.to).icon}`}>
+                    <i.icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
+                  </span>
                   <span className="leading-tight">{i.label}</span>
                   {i.badge && counts[i.badge] > 0 && <span className="absolute right-3 top-3"><Count n={counts[i.badge]} /></span>}
                 </NavLink>
@@ -367,14 +349,14 @@ export default function Layout() {
       <div className="fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top)] bg-background" aria-hidden />
       <div className="flag-line fixed inset-x-0 top-[env(safe-area-inset-top)] z-50 h-[3px]" aria-hidden />
 
-      <header className={`fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3px)] z-40 transition-colors duration-300 ${scrolled ? "flag-border-b bg-background/80 backdrop-blur-xl" : "bg-background"}`}>
+      <header className={`fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3px)] z-40 transition-colors duration-300 ${scrolled ? "bg-surface-container-lowest/85 shadow-[0_8px_24px_-18px_rgb(20_33_61/0.35)] backdrop-blur-xl" : "bg-surface-container-lowest"} border-b border-outline-variant`}>
         <div className="relative mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-4 md:px-6 lg:max-w-none lg:justify-center lg:gap-6 2xl:gap-10">
           <div className="flex shrink-0 items-center gap-3">
           <Logo />
           </div>
           <nav className="hidden min-w-0 shrink-0 items-center gap-0.5 lg:flex" aria-label={t("Менюи асосӣ")}>
             {tabs.map((i) => (
-              <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-label-md transition-colors 2xl:px-3 ${isActive ? "bg-primary-fixed text-on-primary-fixed" : "text-on-surface-variant hover:text-on-surface"}`}>
+              <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-label-md transition-colors 2xl:px-3.5 ${isActive ? "bg-primary-fixed text-primary dark:text-on-primary-fixed" : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"}`}>
                 <i.icon className="hidden h-4 w-4 shrink-0 xl:block" aria-hidden />
                 {i.short || i.label}
                 {i.badge && <Count n={counts[i.badge]} tone="bg-warning-fixed text-on-warning-fixed" />}
@@ -423,7 +405,7 @@ export default function Layout() {
                 </Link>
               </>
             ) : (
-              <Link to="/login" className="inline-flex h-9 items-center gap-2 rounded-lg bg-ink px-3.5 text-label-md text-on-ink transition-colors hover:bg-ink/90">
+              <Link to="/login" className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink px-4 text-label-md text-on-ink transition-colors hover:bg-ink/90">
                 <LogIn className="h-4 w-4" aria-hidden />
                 {t("Ворид шудан")}
               </Link>
@@ -432,7 +414,7 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className={`relative z-[1] flex min-h-screen flex-col pt-[calc(env(safe-area-inset-top)+67px)]`}>
+      <main className={`relative z-[1] flex min-h-screen flex-col pt-[calc(env(safe-area-inset-top)+68px)]`}>
         <div className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-16 pt-4 md:px-6 md:pt-6 lg:pb-24">
           {update.ready && (
             <p role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-primary-fixed px-4 py-3 text-label-md text-on-primary-fixed">
@@ -458,9 +440,9 @@ export default function Layout() {
         <Footer />
       </main>
 
-      <nav className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-50 mx-auto flex max-w-md items-center justify-between gap-1 rounded-2xl bg-surface-container-lowest/90 p-1 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)] ring-1 ring-outline-variant backdrop-blur-xl lg:hidden" aria-label={t("Менюи асосӣ")}>
+      <nav className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-50 mx-auto flex max-w-md items-center justify-between gap-1 rounded-[22px] bg-surface-container-lowest/95 p-1 shadow-[0_12px_32px_-12px_rgb(20_33_61/0.3)] ring-1 ring-outline-variant backdrop-blur-xl lg:hidden" aria-label={t("Менюи асосӣ")}>
         {dock.map((i) => (
-          <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `relative flex h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[10.5px] font-medium transition-colors ${isActive ? "bg-primary-fixed text-on-primary-fixed" : "text-on-surface-variant hover:text-on-surface"}`}>
+          <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `relative flex h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[10.5px] font-semibold transition-colors ${isActive ? "bg-primary-fixed text-primary dark:text-on-primary-fixed" : "text-on-surface-variant hover:text-on-surface"}`}>
             <i.icon className="h-5 w-5" aria-hidden />
             <span className="max-w-full truncate px-1">{i.short || i.label}</span>
             {i.badge && counts[i.badge] > 0 && <span className="absolute right-3 top-2 h-2 w-2 rounded-full bg-warning-container ring-2 ring-surface-container-lowest" />}

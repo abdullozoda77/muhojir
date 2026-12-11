@@ -2149,6 +2149,10 @@ Every alert notification carries a link to the jobs list with the alert's filter
 | `UNITS, unitLabel` | export const | Units of a price. |
 | `CITIES` | export const | Big cities for the city suggestions. |
 
+### `frontend/src/categories.js`
+
+**What it is for:** One color per kind of service, used the same way on the home page, in the «All» menu and in the phone menu: CATEGORY holds the classes for a big tile (solid color by day, a deep gradient at night), a small icon and a dot; categoryOf(path) picks the color of a site section by its address.
+
 ### `frontend/src/courses.js`
 
 **What it is for:** The settings of the two courses for the shared pages (Course, Lesson, CourseExam, Certificate).
@@ -2212,7 +2216,7 @@ Every alert notification carries a link to the jobs list with the alert's filter
 
 ### `frontend/src/index.css`
 
-**What it is for:** Muhojir's design: minimal and calm. Warm milky paper by day, deep blue for the main actions and dark blocks, one blue accent, hairline borders instead of shadows; the red, white and green of the flag only as a thin line on top. Colors are RGB channels, so Tailwind can add opacity; html.dark switches to the night set (deep blue, not black). On phones every field is at least 16px. Scrollbars are hidden everywhere (scrolling still works). Page dividers are flag stripes: .flag-border-t / .flag-border-b draw a 3px red-white-green line instead of a border (--flag-pad adds space under it).
+**What it is for:** Muhojir's design (style A, «bright and colorful»): warm cream page and white cards with soft shadows by day, deep ink-blue text and buttons, one blue accent; each kind of service has its own color (--c-cat-docs blue, --c-cat-work green, --c-cat-home orange, --c-cat-learn gold, --c-cat-alert red for scams). html.dark switches to the night set: near-black blue-gray, lighter category colors. Cards (.card) are rounded-3xl. The red, white and green of the flag stay only as a thin line on top. Colors are RGB channels, so Tailwind can add opacity. On phones every field is at least 16px. Scrollbars are hidden everywhere (scrolling still works). Page dividers are flag stripes: .flag-border-t / .flag-border-b draw a 3px red-white-green line instead of a border (--flag-pad adds space under it).
 
 ### `frontend/src/live.js`
 
@@ -2888,15 +2892,17 @@ Every alert notification carries a link to the jobs list with the alert's filter
 
 ### `frontend/src/pages/Home.jsx`
 
-**What it is for:** The home page. Guests: the headline, live numbers, every service as a tile, how it works, fresh jobs and law news. Logged in: a greeting with the nearest deadline, the documents, the services. At the end of both: the official rouble to somoni rate (RubleRate) and the feedback block (FeedbackBanner). Among the service tiles two big ones lead to the courses: «Russian course» (/course) and «Driving course» (/driving). The «Кори гурӯҳӣ», «Ҷойи кор» and «Манзил» tiles are big too; the grid fills holes (grid-flow-dense) and on phones the last tile takes the full row when the count is odd. On 20–25 March NavruzBanner is shown first.
+**What it is for:** The home page. Guests: the headline, a «patent deadline» reminder card with three live numbers, «Where do we start?» — four big colored tiles (Patent, Jobs, Housing, Documents), «All services» — every section of the site in four colored groups (Documents and law, Work and money, Life in Russia, Learning and community; logged-in users also get the cheque archive, monthly report and saved jobs), how it works, fresh jobs and law news. Logged in: a greeting with status pills for the documents (expired / expiring / valid), a yellow card with the nearest deadline and «Add document», three tiles (check patent, rouble rate for 1 000 ₽, next prayer time with the time in big digits), the documents, the start tiles and the service groups. At the end of both: the official rouble to somoni rate (RubleRate) and the feedback block (FeedbackBanner). On 20–25 March NavruzBanner is shown first.
 
 | Name | Kind | What it does |
 |---|---|---|
 | `HeroStage` | function | The hero: plain, on the page. The text on the left, a quiet panel on the right (wide screens). |
 | `Eyebrow` | function | — |
-| `STAT_TONES` | const | value: a number; it counts up once it has loaded. The three numbers in the colors of the flag of Tajikistan in the light theme: red, white (wider), green. At night the rows stay dark and keep only a thin stripe of their color on the left. |
 | `Stat` | function | — |
-| `SERVICES` | const | Every service as a tile, all alike; the calculator and the shops are twice as wide. |
+| `START` | const | The four big start tiles. |
+| `StartTiles` | function | — |
+| `GROUPS` | const | Every section of the site in four colored groups. |
+| `GroupCard` | function | — |
 | `TileIcon` | function | — |
 | `ServicesGrid` | function | — |
 | `SectionTitle` | function | — |

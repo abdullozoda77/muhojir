@@ -9,6 +9,13 @@ export default {
       height: { screen: "calc(100vh / var(--zoom, 1))" },
       colors: {
         banner: "rgb(var(--c-banner) / <alpha-value>)",
+        cat: {
+          docs: "rgb(var(--c-cat-docs) / <alpha-value>)",
+          work: "rgb(var(--c-cat-work) / <alpha-value>)",
+          home: "rgb(var(--c-cat-home) / <alpha-value>)",
+          learn: "rgb(var(--c-cat-learn) / <alpha-value>)",
+          alert: "rgb(var(--c-cat-alert) / <alpha-value>)",
+        },
         navy: "rgb(var(--c-navy) / <alpha-value>)",
         ink: "rgb(var(--c-ink) / <alpha-value>)",
         "on-ink": "rgb(var(--c-on-ink) / <alpha-value>)",

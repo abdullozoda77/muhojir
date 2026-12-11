@@ -14,7 +14,7 @@ export function useIsDark() {
 
 function applyTheme(dark, remember) {
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#070d1e" : "#f6f2ea");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0d1119" : "#f7f3ec");
   if (!remember) return;
   try {
     localStorage.setItem("theme", dark ? "dark" : "light");
