@@ -15,7 +15,7 @@ const dayText = (iso) => {
 
 export function StatTile({ icon: Icon, value, label, hint, accent = "text-primary" }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-2xl bg-surface-container-lowest p-4 ring-1 ring-outline-variant">
+    <div className="flex min-w-0 flex-col gap-2 rounded-3xl bg-surface-container-lowest p-4 ring-1 ring-outline-variant">
       <span className="flex items-center gap-2 text-label-md text-on-surface-variant">
         {Icon && <Icon className={`h-4 w-4 shrink-0 ${accent}`} aria-hidden />}
         <span className="truncate">{label}</span>

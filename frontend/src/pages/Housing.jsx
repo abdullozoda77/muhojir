@@ -216,7 +216,7 @@ export default function Housing() {
           ))}
         </div>
 
-        <div className="flex flex-col gap-1 rounded-2xl bg-surface-container-lowest p-1.5 ring-1 ring-outline-variant transition-shadow focus-within:ring-2 focus-within:ring-primary/40 md:flex-row md:items-center">
+        <div className="flex flex-col gap-1 rounded-3xl bg-surface-container-lowest p-1.5 ring-1 ring-outline-variant transition-shadow focus-within:ring-2 focus-within:ring-primary/40 md:flex-row md:items-center">
           <label className="flex flex-1 items-center gap-3 rounded-xl px-4 py-2 transition-colors hover:bg-surface-container-low">
             <Search className="h-5 w-5 shrink-0 text-on-surface-variant" aria-hidden />
             <span className="flex flex-1 flex-col">

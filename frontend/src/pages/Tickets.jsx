@@ -224,7 +224,7 @@ function Passengers({ pax, onChange }) {
         <ChevronDown className={`h-4 w-4 shrink-0 text-on-surface-variant transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
-        <div className="absolute right-0 z-30 mt-2 flex w-72 flex-col gap-1 rounded-2xl bg-surface-container-lowest p-3 shadow-xl ring-1 ring-outline-variant">
+        <div className="absolute right-0 z-30 mt-2 flex w-72 flex-col gap-1 rounded-3xl bg-surface-container-lowest p-3 shadow-xl ring-1 ring-outline-variant">
           {PAX_ROWS.map(([key, label, hint]) => (
             <div key={key} className="flex items-center justify-between gap-3 rounded-xl px-2 py-2">
               <span className="flex flex-col">

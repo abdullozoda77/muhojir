@@ -841,7 +841,7 @@ export default function Places() {
                 <h2 className="text-[20px] font-semibold">{onlyShops ? SHOP_KIND.label() : near ? t("Дар наздикии шумо") : t("Ҷойҳо")}</h2>
                 {!loading && <span className="rounded-md bg-surface-container-high px-2 py-0.5 text-[12px] font-medium tabular-nums text-on-surface-variant">{total}</span>}
               </div>
-              <div className="rounded-2xl bg-surface-container-lowest p-1.5 ring-1 ring-outline-variant">{listBody}</div>
+              <div className="rounded-3xl bg-surface-container-lowest p-1.5 ring-1 ring-outline-variant">{listBody}</div>
             </div>
           )}
         </div>

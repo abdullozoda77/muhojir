@@ -113,7 +113,7 @@ export function JobRow({ job, compact = false, onSaveChange }) {
     );
   }
   return (
-    <article className="flex h-full w-full min-w-0 flex-col gap-4 rounded-2xl bg-surface-container-lowest p-5 ring-1 ring-outline-variant transition-colors hover:ring-outline/50 md:p-6">
+    <article className="flex h-full w-full min-w-0 flex-col gap-4 rounded-3xl bg-surface-container-lowest p-5 ring-1 ring-outline-variant transition-colors hover:ring-outline/50 md:p-6">
       <div className="flex items-start justify-between gap-3">
         <IndustryIcon job={job} />
         <span className="flex gap-2">

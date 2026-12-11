@@ -7,8 +7,9 @@ import { t } from "../i18n.js";
 import { daysText } from "../format.js";
 import { useScrollLock } from "../hooks.js";
 import { Emblem } from "./Pattern.jsx";
-import { Intro, IntroItem, startShown } from "./motion.jsx";
+import { Intro, IntroItem } from "./motion.jsx";
 import { errorText } from "../api.js";
+import { categoryOf } from "../categories.js";
 
 const BUTTON = {
   primary: "bg-ink text-on-ink hover:bg-ink/90",
@@ -25,7 +26,7 @@ export function Button({ variant = "primary", icon: Icon, loading, className = "
   return (
     <button
       type="button"
-      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2 text-label-lg transition-colors active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON[variant]} ${className}`}
+      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-5 py-2 text-label-lg transition-colors active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON[variant]} ${className}`}
       disabled={loading || props.disabled}
       {...props}
     >
@@ -78,14 +79,15 @@ export function ErrorBox({ error, className = "" }) {
 }
 
 export function Skeleton({ className = "" }) {
-  return <div className={`animate-pulse rounded-2xl bg-surface-container ${className}`} />;
+  return <div className={`animate-pulse rounded-3xl bg-surface-container ${className}`} />;
 }
 
 export function EmptyState({ icon: Icon, title, text, children }) {
+  const { pathname } = useLocation();
   return (
     <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
       {Icon && (
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-fixed text-primary ring-1 ring-primary/15">
+        <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ring-1 ring-inset ${categoryOf(pathname).icon}`}>
           <Icon className="h-6 w-6" aria-hidden />
         </div>
       )}
@@ -123,7 +125,7 @@ export function Drawer({ open, onClose, title, subtitle, icon: Icon, footer, chi
       {open && (
         <m.div key="drawer" className="fixed inset-0 z-[70] flex justify-end" role="dialog" aria-modal="true" aria-label={title} exit={{ opacity: 1 }}>
           <m.div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
-          <m.div className="relative flex h-full w-full max-w-xl flex-col overflow-y-auto overscroll-contain bg-background pb-[env(safe-area-inset-bottom)] shadow-2xl ring-1 ring-outline-variant md:my-3 md:pb-0 md:mr-3 md:h-[calc(100%-24px)] md:rounded-2xl" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }}>
+          <m.div className="relative flex h-full w-full max-w-xl flex-col overflow-y-auto overscroll-contain bg-background pb-[env(safe-area-inset-bottom)] shadow-2xl ring-1 ring-outline-variant md:my-3 md:pb-0 md:mr-3 md:h-[calc(100%-24px)] md:rounded-3xl" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }}>
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-outline-variant bg-background/90 px-4 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] backdrop-blur md:px-6 md:pt-5">
               <div className="flex min-w-0 items-center gap-3">
                 {Icon && (
@@ -151,34 +153,38 @@ export function Drawer({ open, onClose, title, subtitle, icon: Icon, footer, chi
 }
 
 export function PageHeader({ eyebrow, title, text, children, icon: Icon, back = "/", backText }) {
+  const { pathname } = useLocation();
+  const cat = categoryOf(pathname);
   return (
-    <section className="mb-2 pt-2 md:pt-6">
-      {back && <div className="mb-3"><BackLink to={back}>{backText}</BackLink></div>}
-      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <Intro className="flex max-w-3xl flex-col gap-3">
-          {eyebrow && (
-            <IntroItem as="span" className="inline-flex w-fit items-center gap-2 text-label-md text-on-surface-variant">
-              <Emblem className="h-3 w-[18px]" />
-              {eyebrow}
-            </IntroItem>
-          )}
-          <IntroItem as="h1" className="flex items-center gap-3 font-display text-[30px] font-semibold leading-[1.1] text-on-surface md:text-[40px]">
-            {Icon && (
-              <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-fixed text-primary ring-1 ring-primary/15 md:flex">
-                <Icon className="h-5 w-5" aria-hidden />
-              </span>
+    <section className="mb-2 pt-1 md:pt-3">
+      {back && <div className="mb-2"><BackLink to={back}>{backText}</BackLink></div>}
+      <div className={`relative overflow-hidden rounded-3xl p-5 ring-1 ring-inset md:p-8 ${cat.soft}`}>
+        <span aria-hidden className={`pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl ${cat.glow}`} />
+        <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <Intro className="flex max-w-3xl flex-col gap-3">
+            {eyebrow && (
+              <IntroItem as="span" className="inline-flex w-fit items-center gap-2 rounded-full bg-surface-container-lowest/80 py-1 pl-1.5 pr-3 text-label-md text-on-surface-variant ring-1 ring-outline-variant/60">
+                <Emblem className="h-3 w-[18px]" />
+                {eyebrow}
+              </IntroItem>
             )}
-            {title}
-          </IntroItem>
-          {text && <IntroItem as="p" className="max-w-2xl text-body-lg text-on-surface-variant">{text}</IntroItem>}
-        </Intro>
-        {children && (
-          <Intro className="flex shrink-0 flex-wrap gap-2">
-            <IntroItem className="flex flex-wrap gap-2">{children}</IntroItem>
+            <IntroItem as="h1" className="flex items-center gap-3.5 font-display text-[28px] font-bold leading-[1.1] tracking-tight text-on-surface md:gap-4 md:text-[40px]">
+              {Icon && (
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-sm md:h-14 md:w-14 ${cat.solid}`}>
+                  <Icon className="h-5 w-5 md:h-7 md:w-7" strokeWidth={2.2} aria-hidden />
+                </span>
+              )}
+              {title}
+            </IntroItem>
+            {text && <IntroItem as="p" className="max-w-2xl text-body-lg text-on-surface-variant">{text}</IntroItem>}
           </Intro>
-        )}
+          {children && (
+            <Intro className="flex shrink-0 flex-wrap gap-2">
+              <IntroItem className="flex flex-wrap gap-2">{children}</IntroItem>
+            </Intro>
+          )}
+        </div>
       </div>
-      <m.div className="mt-8 h-px origin-left bg-outline-variant" initial={startShown() ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }} />
     </section>
   );
 }
@@ -224,7 +230,7 @@ export function Switch({ checked, onChange, icon: Icon, title, text }) {
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`flex w-full items-center gap-3 rounded-xl p-3.5 text-left ring-1 ring-inset transition-colors ${checked ? "bg-primary-fixed/60 ring-primary/40" : "bg-surface-container-lowest ring-outline-variant hover:bg-surface-container-low"}`}
+      className={`flex w-full items-center gap-3 rounded-2xl p-3.5 text-left ring-1 ring-inset transition-colors ${checked ? "bg-primary-fixed/60 ring-primary/40" : "bg-surface-container-lowest ring-outline-variant hover:bg-surface-container-low"}`}
     >
       {Icon && (
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${checked ? "bg-primary text-on-primary" : "bg-surface-container text-on-surface-variant"}`}>

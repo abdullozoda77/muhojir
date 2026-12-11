@@ -218,7 +218,7 @@ function HistoryItem({ item, onChange }) {
   const canDelete = item.kind === "ai" || ["done", "cancelled"].includes(item.status);
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-4 ring-1 ring-inset ring-outline-variant">
+    <li className="flex flex-col gap-3 rounded-3xl bg-surface-container-lowest p-4 ring-1 ring-inset ring-outline-variant">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-label-sm ${item.kind === "ai" ? "bg-primary-fixed text-on-primary-fixed" : "bg-ink text-on-ink"}`}>
           {item.kind === "ai" ? <Sparkles className="h-3.5 w-3.5" aria-hidden /> : <Stamp className="h-3.5 w-3.5" aria-hidden />}
@@ -267,7 +267,7 @@ export default function Translate() {
       <PageHeader eyebrow={t("Ҳуҷҷатҳо")} title={t("Тарҷумаи ҳуҷҷатҳо")} text={t("Тоҷикӣ, русӣ, англисӣ ва чинӣ: матн ё сурати ҳуҷҷатро фиристед — тарҷума дар чанд сония тайёр.")} icon={FileType2} />
       <div className="grid items-start gap-6 xl:grid-cols-12">
         <Reveal className="xl:col-span-7">
-          <section className="flex flex-col gap-5 rounded-2xl bg-surface-container-lowest p-4 ring-1 ring-outline-variant sm:p-6">
+          <section className="flex flex-col gap-5 rounded-3xl bg-surface-container-lowest p-4 ring-1 ring-outline-variant sm:p-6">
             <ErrorBox error={optionsError} />
             {!options ? (
               <Skeleton className="h-72" />

@@ -41,7 +41,7 @@ const STAT_COLORS = { docs: "text-cat-docs", work: "text-cat-work", home: "text-
 
 function Stat({ value, label, tone }) {
   return (
-    <StaggerItem className="flex flex-row-reverse items-center justify-between gap-3 rounded-2xl bg-surface-container-lowest px-5 py-4 ring-1 ring-outline-variant/70 dark:ring-outline-variant sm:flex-col sm:items-start sm:justify-start sm:gap-1 sm:rounded-3xl sm:p-5">
+    <StaggerItem className="flex flex-row-reverse items-center justify-between gap-3 rounded-3xl bg-surface-container-lowest px-5 py-4 ring-1 ring-outline-variant/70 dark:ring-outline-variant sm:flex-col sm:items-start sm:justify-start sm:gap-1 sm:rounded-3xl sm:p-5">
       <span className={`whitespace-nowrap text-[26px] font-bold leading-none tracking-tight tabular-nums sm:text-[32px] ${STAT_COLORS[tone]}`}>
         {value == null ? "—" : <CountUp value={value} duration={1.6} format={num} />}
       </span>
@@ -398,7 +398,7 @@ function QuickActions({ next, city }) {
             <span className="text-[18px] font-bold leading-tight text-on-surface">{next ? t(next.document_type_title) : t("Мӯҳлати патентро ёд доред?")}</span>
             <span className="flex min-w-0 items-center gap-1.5 text-body-sm text-on-warning-fixed">
               {next && <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[next.status]}`} aria-hidden />}
-              <span className="truncate">{next ? `${statusText(next)} · ${t("то {0}", date(next.expires_at))}` : t("Санаро илова кунед — пеш аз анҷом хабар медиҳем.")}</span>
+              <span className="line-clamp-2 sm:truncate">{next ? `${statusText(next)} · ${t("то {0}", date(next.expires_at))}` : t("Санаро илова кунед — пеш аз анҷом хабар медиҳем.")}</span>
             </span>
           </span>
         </span>
@@ -410,7 +410,7 @@ function QuickActions({ next, city }) {
       <Stagger className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
         {small.map((a) => (
           <StaggerItem key={a.to}>
-            <Link to={a.to} className="group flex h-full items-center gap-4 rounded-2xl bg-surface-container-lowest p-3.5 ring-1 sm:min-h-[148px] sm:flex-col sm:items-start sm:justify-between sm:gap-3 sm:rounded-3xl sm:p-4 ring-outline-variant/70 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgb(20_33_61/0.4)] dark:ring-outline-variant">
+            <Link to={a.to} className="group flex h-full items-center gap-4 rounded-3xl bg-surface-container-lowest p-3.5 ring-1 sm:min-h-[148px] sm:flex-col sm:items-start sm:justify-between sm:gap-3 sm:rounded-3xl sm:p-4 ring-outline-variant/70 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgb(20_33_61/0.4)] dark:ring-outline-variant">
               <span className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${CATEGORY[a.tone].icon}`}>
                 <a.icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
               </span>

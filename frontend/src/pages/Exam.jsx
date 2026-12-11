@@ -209,7 +209,7 @@ export default function Exam() {
                 <button
                   type="button"
                   onClick={() => start(s.key)}
-                  className={`group flex h-full w-full items-start gap-4 rounded-2xl bg-surface-container-lowest p-6 text-left ring-1 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgb(16_36_84/0.35)] ${s.key === "mixed" ? "ring-2 ring-ink" : "ring-outline-variant hover:ring-outline/50"}`}
+                  className={`group flex h-full w-full items-start gap-4 rounded-3xl bg-surface-container-lowest p-6 text-left ring-1 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgb(16_36_84/0.35)] ${s.key === "mixed" ? "ring-2 ring-ink" : "ring-outline-variant hover:ring-outline/50"}`}
                 >
                   <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 ${s.key === "mixed" ? "bg-ink text-on-ink" : "bg-surface-container-low text-on-surface ring-1 ring-outline-variant"}`}>
                     <s.icon className="h-5 w-5" aria-hidden />

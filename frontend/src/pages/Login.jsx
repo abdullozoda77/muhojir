@@ -82,7 +82,7 @@ function CodeBoxes({ value, onChange, disabled }) {
           inputMode="numeric"
           autoComplete={i === 0 ? "one-time-code" : "off"}
           aria-label={t("Рақами {0}", i + 1)}
-          className="h-16 w-full max-w-[58px] rounded-2xl border-0 bg-surface-container-low text-center font-display text-[26px] font-semibold text-navy ring-1 ring-inset ring-outline-variant focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary dark:text-on-surface"
+          className="h-16 w-full max-w-[58px] rounded-3xl border-0 bg-surface-container-low text-center font-display text-[26px] font-semibold text-navy ring-1 ring-inset ring-outline-variant focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary dark:text-on-surface"
           onFocus={(e) => e.target.select()}
           onChange={(e) => {
             const typed = e.target.value.replace(/\D/g, "");

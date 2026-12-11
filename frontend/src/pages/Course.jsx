@@ -75,7 +75,7 @@ function Level({ course, level, open, onToggle, user, info }) {
   const total = level.exam.lessons_total;
   const next = level.lessons.find((l) => l.score === null && l.unlocked);
   return (
-    <section className={`overflow-hidden rounded-2xl bg-surface-container-lowest ring-1 transition-shadow ${open ? "ring-outline/50 shadow-[0_18px_40px_-28px_rgb(16_36_84/0.45)]" : "ring-outline-variant"}`}>
+    <section className={`overflow-hidden rounded-3xl bg-surface-container-lowest ring-1 transition-shadow ${open ? "ring-outline/50 shadow-[0_18px_40px_-28px_rgb(16_36_84/0.45)]" : "ring-outline-variant"}`}>
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-4 p-5 text-left md:p-6">
         <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-[20px] font-semibold tabular-nums ${level.exam.passed ? "bg-tertiary text-on-tertiary" : level.unlocked ? "bg-ink text-on-ink" : "bg-surface-container-high text-on-surface-variant"}`}>
           {level.exam.passed ? <Check className="h-6 w-6" aria-label={t("Хатм шуд")} /> : level.unlocked ? level.level : <Lock className="h-5 w-5" aria-label={t("Баста")} />}

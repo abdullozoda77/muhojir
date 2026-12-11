@@ -498,7 +498,7 @@ function ShopManager({ shop, onEdit, onChanged, onDeleted }) {
         ) : products.length === 0 ? (
           <EmptyState icon={PackageOpen} title={t("Ҳоло мол нест")} text={t("Молҳоро бо нарх ва акс илова кунед — харидорон онҳоро дар ҷустуҷӯ меёбанд.")} />
         ) : (
-          <div className="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-2xl bg-surface-container-lowest ring-1 ring-outline-variant">
+          <div className="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-3xl bg-surface-container-lowest ring-1 ring-outline-variant">
             {products.map((p) => (
               <div key={p.id} className="flex items-center gap-3 p-3">
                 <ProductPhoto product={p} className="aspect-square !w-14 shrink-0" />
