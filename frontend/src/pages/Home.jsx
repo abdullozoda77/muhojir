@@ -414,7 +414,7 @@ function QuickActions({ next, city }) {
               <span className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${CATEGORY[a.tone].icon}`}>
                 <a.icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
               </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-none">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:w-full sm:flex-none">
                 <span className="truncate text-label-md text-on-surface-variant">{a.title}</span>
                 {a.value ? (
                   <span className="whitespace-nowrap text-[20px] font-bold leading-tight tracking-tight tabular-nums text-on-surface sm:text-[24px]">{a.value}</span>
