@@ -88,7 +88,10 @@ function Logo() {
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Muhojir">
       <img src="/logo.png" alt="" className="h-10 w-10 shrink-0" />
-      <span className="text-[18px] font-semibold tracking-tight text-on-surface">Muhojir</span>
+      <span className="flex flex-col leading-none">
+        <span className="text-[18px] font-bold tracking-tight text-on-surface">Muhojir</span>
+        <span className="mt-1 hidden text-[11px] font-medium text-on-surface-variant 2xl:block">{t("Ёрдамчии муҳоҷир")}</span>
+      </span>
     </Link>
   );
 }
@@ -115,7 +118,7 @@ export function LangSwitch() {
     }
   };
   return (
-    <div className={`relative inline-flex items-center gap-0.5 rounded-md p-[2px] ring-1 bg-surface-container-low ring-outline-variant`} role="group" aria-label={t("Забон")}>
+    <div className={`relative inline-flex items-center gap-0.5 rounded-lg p-[2px] ring-1 bg-surface-container-lowest ring-outline-variant/70`} role="group" aria-label={t("Забон")}>
       <m.span
         aria-hidden
         className={`absolute left-[2px] top-[2px] h-6 w-7 rounded-[5px] ${dark ? "bg-white" : "bg-white shadow-sm ring-1 ring-black/10"}`}
@@ -151,7 +154,7 @@ export function LangSwitch() {
 function IconButton({ children, label, ...props }) {
   const Tag = props.to ? Link : "button";
   return (
-    <Tag aria-label={label} title={label} className="relative flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface" {...(Tag === "button" ? { type: "button" } : {})} {...props}>
+    <Tag aria-label={label} title={label} className="relative flex h-9 w-9 items-center justify-center rounded-xl text-on-surface-variant transition-colors hover:bg-surface-container-lowest hover:text-on-surface hover:shadow-sm" {...(Tag === "button" ? { type: "button" } : {})} {...props}>
       {children}
     </Tag>
   );
@@ -349,37 +352,52 @@ export default function Layout() {
       <div className="fixed inset-x-0 top-0 z-50 h-[env(safe-area-inset-top)] bg-background" aria-hidden />
       <div className="flag-line fixed inset-x-0 top-[env(safe-area-inset-top)] z-50 h-[3px]" aria-hidden />
 
-      <header className={`fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3px)] z-40 transition-colors duration-300 ${scrolled ? "bg-surface-container-lowest/85 shadow-[0_8px_24px_-18px_rgb(20_33_61/0.35)] backdrop-blur-xl" : "bg-surface-container-lowest"} border-b border-outline-variant`}>
-        <div className="relative mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-4 md:px-6 lg:max-w-none lg:justify-center lg:gap-6 2xl:gap-10">
-          <div className="flex shrink-0 items-center gap-3">
+      <header className={`fixed inset-x-0 top-[calc(env(safe-area-inset-top)+3px)] z-40 border-b transition-[background-color,box-shadow,border-color] duration-300 ${scrolled ? "border-outline-variant bg-surface-container-lowest/85 shadow-[0_10px_30px_-20px_rgb(20_33_61/0.45)] backdrop-blur-xl" : "border-transparent bg-background"}`}>
+        <div className="relative mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-4 md:px-6 lg:max-w-[1440px] lg:gap-4">
           <Logo />
-          </div>
-          <nav className="hidden min-w-0 shrink-0 items-center gap-0.5 lg:flex" aria-label={t("Менюи асосӣ")}>
+          <nav className="mx-auto hidden min-w-0 shrink-0 items-center gap-0.5 rounded-2xl bg-surface-container-low/80 p-1 ring-1 ring-inset ring-outline-variant/70 lg:flex" aria-label={t("Менюи асосӣ")}>
             {tabs.map((i) => (
-              <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-label-md transition-colors 2xl:px-3.5 ${isActive ? "bg-primary-fixed text-primary dark:text-on-primary-fixed" : "text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"}`}>
-                <i.icon className="hidden h-4 w-4 shrink-0 xl:block" aria-hidden />
-                {i.short || i.label}
-                {i.badge && <Count n={counts[i.badge]} tone="bg-warning-fixed text-on-warning-fixed" />}
+              <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `group relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-label-md transition-all duration-200 2xl:px-3.5 ${isActive ? "bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgb(20_33_61/0.08),0_4px_12px_-6px_rgb(20_33_61/0.25)] ring-1 ring-outline-variant/60 dark:bg-surface-container-high dark:ring-outline-variant" : "text-on-surface-variant hover:text-on-surface"}`}>
+                {({ isActive }) => (
+                  <>
+                    <i.icon className={`hidden h-4 w-4 shrink-0 transition-colors xl:block ${isActive ? categoryOf(i.to).text : categoryOf(i.to).hover}`} strokeWidth={2.2} aria-hidden />
+                    {i.short || i.label}
+                    {i.badge && <Count n={counts[i.badge]} tone="bg-warning-container text-on-warning-container" />}
+                  </>
+                )}
               </NavLink>
             ))}
             <AppsMenu items={items} counts={counts} user={user} />
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
             <InstallHeaderButton />
-            <div className="hidden sm:block">
-              <LangSwitch />
-            </div>
-            <div className="hidden sm:block">
+            <div className="hidden items-center gap-0.5 rounded-2xl bg-surface-container-low/80 p-1 ring-1 ring-inset ring-outline-variant/70 sm:flex">
+              <div className="px-1">
+                <LangSwitch />
+              </div>
               <ThemeToggle />
-            </div>
-            <TelegramHeaderButton />
-            {user ? (
-              <>
+              <TelegramHeaderButton />
+              {user && (
                 <IconButton to="/notifications" label={t("Огоҳиҳо")}>
                   <Bell className="h-5 w-5" />
                   {counts.unread > 0 && (
-                    <m.span key={counts.unread} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 18 }} className="absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-on-primary ring-2 ring-background">
+                    <m.span key={counts.unread} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 18 }} className="absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cat-alert px-1 text-[10px] font-semibold text-white ring-2 ring-surface-container-low">
+                      {counts.unread}
+                    </m.span>
+                  )}
+                </IconButton>
+              )}
+            </div>
+            <div className="sm:hidden">
+              <TelegramHeaderButton />
+            </div>
+            {user ? (
+              <>
+                <IconButton to="/notifications" label={t("Огоҳиҳо")} className="relative flex h-9 w-9 items-center justify-center rounded-xl text-on-surface-variant sm:hidden">
+                  <Bell className="h-5 w-5" />
+                  {counts.unread > 0 && (
+                    <m.span key={counts.unread} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 18 }} className="absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cat-alert px-1 text-[10px] font-semibold text-white ring-2 ring-background">
                       {counts.unread}
                     </m.span>
                   )}
@@ -387,7 +405,7 @@ export default function Layout() {
                 <Link
                   to="/profile"
                   aria-label={t("Профил ва танзимот")}
-                  className="group flex items-center gap-2.5 rounded-full p-0.5 transition-colors hover:bg-surface-container-low sm:pr-1 xl:bg-surface-container-lowest xl:pr-3.5 xl:ring-1 xl:ring-outline-variant xl:hover:ring-primary/30"
+                  className="group flex items-center gap-2.5 rounded-2xl p-1 transition-colors sm:bg-surface-container-low/80 sm:ring-1 sm:ring-inset sm:ring-outline-variant/70 sm:hover:ring-primary/40 xl:pr-3.5"
                 >
                   <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[conic-gradient(#cc1a22_0deg_120deg,#ffffff_120deg_240deg,#167a32_240deg_360deg)] p-[3px] shadow-sm transition-transform duration-500 group-hover:rotate-[120deg]" aria-hidden>
                     {user?.avatar ? (
