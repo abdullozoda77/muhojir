@@ -30,9 +30,9 @@ function sections(user) {
     user && { to: "/documents", icon: ShieldCheck, label: t("Ҳуҷҷатҳои ман"), short: t("Ҳуҷҷатҳо"), badge: "docs", main: true, dock: 2 },
     { to: "/jobs", icon: Briefcase, label: t("Ҷойи кор"), short: t("Кор"), main: true, dock: user ? 3 : 2 },
     { to: "/housing", icon: Building2, label: t("Манзил"), main: true },
-    { to: "/tickets", icon: Plane, label: t("Чиптаҳо"), main: true, dock: user ? null : 3 },
+    { to: "/tickets", icon: Plane, label: t("Чиптаҳо"), main: true, wide: true, dock: user ? null : 3 },
     { to: "/places", icon: MapPinned, label: t("Ҷойҳо"), main: true, dock: 4 },
-    { to: "/shops", icon: Store, label: t("Мағозаҳо"), main: true },
+    { to: "/shops", icon: Store, label: t("Мағозаҳо"), main: true, wide: true },
     { to: "/calculator", icon: Calculator, label: t("Нархи патент"), group: "more" },
     { to: "/guides", icon: BookOpen, label: t("Роҳнамо ва қонунҳо"), group: "more" },
     { to: "/checks", icon: SearchCheck, label: t("Санҷиши ҳуҷҷатҳо"), group: "more" },
@@ -180,7 +180,7 @@ function AppsMenu({ items, counts, user }) {
   const sheet = useRef(null);
   const [spot, setSpot] = useState({ top: 0, right: 0 });
   const { pathname } = useLocation();
-  const list = items.filter((i) => i.group === "more" || i.group === "home");
+  const list = items.filter((i) => i.wide || i.group === "more" || i.group === "home");
 
   useEffect(() => setOpen(false), [pathname]);
   useScrollLock(open);
@@ -233,7 +233,7 @@ function AppsMenu({ items, counts, user }) {
             >
               <div className="grid grid-cols-4 gap-1">
                 {list.map((i) => (
-                  <NavLink key={i.to} to={i.to} role="menuitem" className={({ isActive }) => `group relative flex min-h-[84px] flex-col items-center justify-start gap-1.5 rounded-xl px-1.5 pb-1.5 pt-3 text-center transition-colors ${isActive ? "bg-surface-container-high" : "hover:bg-surface-container-low"}`}>
+                  <NavLink key={i.to} to={i.to} role="menuitem" className={({ isActive }) => `group relative ${i.wide ? "flex xl:hidden" : "flex"} min-h-[84px] flex-col items-center justify-start gap-1.5 rounded-xl px-1.5 pb-1.5 pt-3 text-center transition-colors ${isActive ? "bg-surface-container-high" : "hover:bg-surface-container-low"}`}>
                     <span className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${categoryOf(i.to).icon}`}>
                       <i.icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
                     </span>
@@ -357,7 +357,7 @@ export default function Layout() {
           <Logo />
           <nav className="mx-auto hidden min-w-0 shrink-0 items-center gap-0.5 rounded-2xl bg-surface-container-low/80 p-1 ring-1 ring-inset ring-outline-variant/70 lg:flex" aria-label={t("Менюи асосӣ")}>
             {tabs.map((i) => (
-              <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `group relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-label-md transition-all duration-200 2xl:px-3.5 ${isActive ? "bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgb(20_33_61/0.08),0_4px_12px_-6px_rgb(20_33_61/0.25)] ring-1 ring-outline-variant/60 dark:bg-surface-container-high dark:ring-outline-variant" : "text-on-surface-variant hover:text-on-surface"}`}>
+              <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `group relative ${i.wide ? "hidden xl:flex" : "flex"} h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-label-md transition-all duration-200 2xl:px-3.5 ${isActive ? "bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgb(20_33_61/0.08),0_4px_12px_-6px_rgb(20_33_61/0.25)] ring-1 ring-outline-variant/60 dark:bg-surface-container-high dark:ring-outline-variant" : "text-on-surface-variant hover:text-on-surface"}`}>
                 {({ isActive }) => (
                   <>
                     <i.icon className={`hidden h-4 w-4 shrink-0 transition-colors xl:block ${isActive ? categoryOf(i.to).text : categoryOf(i.to).hover}`} strokeWidth={2.2} aria-hidden />
@@ -405,7 +405,7 @@ export default function Layout() {
                 <Link
                   to="/profile"
                   aria-label={t("Профил ва танзимот")}
-                  className="group flex items-center gap-2.5 rounded-2xl p-1 transition-colors sm:bg-surface-container-low/80 sm:ring-1 sm:ring-inset sm:ring-outline-variant/70 sm:hover:ring-primary/40 xl:pr-3.5"
+                  className="group flex items-center gap-2.5 rounded-2xl p-1 transition-colors sm:bg-surface-container-low/80 sm:ring-1 sm:ring-inset sm:ring-outline-variant/70 sm:hover:ring-primary/40 min-[1360px]:pr-3.5"
                 >
                   <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[conic-gradient(#cc1a22_0deg_120deg,#ffffff_120deg_240deg,#167a32_240deg_360deg)] p-[3px] shadow-sm transition-transform duration-500 group-hover:rotate-[120deg]" aria-hidden>
                     {user?.avatar ? (
@@ -416,7 +416,7 @@ export default function Layout() {
                       </span>
                     )}
                   </span>
-                  <span className="hidden min-w-0 flex-col leading-tight xl:flex">
+                  <span className="hidden min-w-0 flex-col leading-tight min-[1360px]:flex">
                     <span className="max-w-[130px] truncate text-label-md text-on-surface">{firstName || t("Профил")}</span>
                     <span className="text-[11px] text-on-surface-variant">{t("Ҳисоби ман")}</span>
                   </span>

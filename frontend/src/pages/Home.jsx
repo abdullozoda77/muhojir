@@ -41,8 +41,8 @@ const STAT_COLORS = { docs: "text-cat-docs", work: "text-cat-work", home: "text-
 
 function Stat({ value, label, tone }) {
   return (
-    <StaggerItem className="flex flex-col gap-1 rounded-3xl bg-surface-container-lowest p-5 ring-1 ring-outline-variant/70 dark:ring-outline-variant">
-      <span className={`text-[32px] font-bold leading-none tracking-tight tabular-nums ${STAT_COLORS[tone]}`}>
+    <StaggerItem className="flex flex-row-reverse items-center justify-between gap-3 rounded-2xl bg-surface-container-lowest px-5 py-4 ring-1 ring-outline-variant/70 dark:ring-outline-variant sm:flex-col sm:items-start sm:justify-start sm:gap-1 sm:rounded-3xl sm:p-5">
+      <span className={`whitespace-nowrap text-[26px] font-bold leading-none tracking-tight tabular-nums sm:text-[32px] ${STAT_COLORS[tone]}`}>
         {value == null ? "—" : <CountUp value={value} duration={1.6} format={num} />}
       </span>
       <span className="text-body-sm text-on-surface-variant">{label}</span>
@@ -331,7 +331,7 @@ function GuestHome() {
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </span>
       </Link>
-      <Stagger className="grid grid-cols-3 gap-3">
+      <Stagger className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
         <Stat tone="work" value={jobs.data?.count} label={t("ҷойи кори фаъол")} />
         <Stat tone="docs" value={regions.data?.count} label={t("минтақа бо нархи патент")} />
         <Stat tone="home" value={placesCount || null} label={t("ҷойи муфид дар харита")} />
@@ -407,17 +407,17 @@ function QuickActions({ next, city }) {
           {t("Ҳуҷҷат илова кардан")}
         </span>
       </Link>
-      <Stagger className="grid grid-cols-3 gap-3">
+      <Stagger className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
         {small.map((a) => (
           <StaggerItem key={a.to}>
-            <Link to={a.to} className="group flex h-full min-h-[148px] flex-col justify-between gap-3 rounded-3xl bg-surface-container-lowest p-4 ring-1 ring-outline-variant/70 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgb(20_33_61/0.4)] dark:ring-outline-variant">
+            <Link to={a.to} className="group flex h-full items-center gap-4 rounded-2xl bg-surface-container-lowest p-3.5 ring-1 sm:min-h-[148px] sm:flex-col sm:items-start sm:justify-between sm:gap-3 sm:rounded-3xl sm:p-4 ring-outline-variant/70 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgb(20_33_61/0.4)] dark:ring-outline-variant">
               <span className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${CATEGORY[a.tone].icon}`}>
                 <a.icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
               </span>
-              <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-none">
                 <span className="truncate text-label-md text-on-surface-variant">{a.title}</span>
                 {a.value ? (
-                  <span className="text-[24px] font-bold leading-tight tracking-tight tabular-nums text-on-surface">{a.value}</span>
+                  <span className="whitespace-nowrap text-[20px] font-bold leading-tight tracking-tight tabular-nums text-on-surface sm:text-[24px]">{a.value}</span>
                 ) : (
                   <span className="text-[16px] font-bold leading-tight text-on-surface">{t("Санҷидан")}</span>
                 )}
